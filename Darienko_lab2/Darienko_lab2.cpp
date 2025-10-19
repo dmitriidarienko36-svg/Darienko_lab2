@@ -3,6 +3,8 @@
 #include <string>
 #include <limits>
 #include <fstream>
+#include <chrono>
+
 
 using namespace std;
 
@@ -50,6 +52,15 @@ void menu(Pipe& t, CS& cs) {
 int main()
 {
     setlocale(LC_ALL, "Russian");
+
+    logging cer_out(cerr);
+    string time = format("{:%d_%m_%Y %H_%M_%OS}", chrono::system_clock::now());
+    ofstream logfile("log_" + time);
+    if (logfile)
+    {
+        cer_out.redirect(logfile)
+    }
+
     vector<Pipe> pipes;
     vector<KS> kss;
     menu(pipes, kss);
