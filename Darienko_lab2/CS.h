@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
 #include <fstream>
+#include <unordered_map>
+#include <vector>
 using namespace std;
 
 class CS {
@@ -14,20 +16,26 @@ private:
 
 public:
     CS();
-
-    // Основные методы
-    void create();
-    void showInfo() const;
-    void edit();
-    void saveToFile(std::ofstream& file) const;
-    void loadFromFile(std::ifstream& file);
+    CS(int id, string name, int count, int inwork, string category);
 
     // Геттеры
     int getId() const { return id; }
-    std::string getName() const { return name; }
+    string getName() const { return name; }
     int getCount() const { return count; }
     int getInwork() const { return inwork; }
-    std::string getCategory() const { return category; }
+    string getCategory() const { return category; }
+
+    // Сеттеры
+    void setInwork(int newInwork) {
+        if (newInwork >= 0 && newInwork <= count)
+            inwork = newInwork;
+    }
+
+    // Расчет процента незадействованных цехов
+    double getUnusedPercentage() const {
+        if (count == 0) return 0.0;
+        return ((count - inwork) * 100.0) / count;
+    }
 
     // Статический метод для управления ID
     static void updateNextId(int newId) { if (newId > nextId) nextId = newId; }
@@ -35,5 +43,13 @@ public:
     friend ostream& operator<<(ostream& out, const CS& cs);
     friend istream& operator>>(istream& in, CS& cs);
     friend ofstream& operator<<(ofstream& out, const CS& cs);
-    friend ifstream& operator>>(ifstream& in, unordered_map<int, CS>& css);
+    friend ifstream& operator>>(ifstream& in, CS& cs);
 };
+
+// Функции для работы с контейнером КС
+void AddCS(unordered_map<int, CS>& css);
+void ShowAllCS(const unordered_map<int, CS>& css);
+vector<int> SearchCSMenu(const unordered_map<int, CS>& css);
+void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds);
+void SaveCSToFile(const unordered_map<int, CS>& css, const string& filename);
+void LoadCSFromFile(unordered_map<int, CS>& css, const string& filename);
