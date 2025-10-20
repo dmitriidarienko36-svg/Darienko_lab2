@@ -1,84 +1,94 @@
 #include "CS.h"
 #include <iostream>
+#include <unordered_map>
+#include "tools.cpp"
 using namespace std;
 
 int CS::nextId = 1;
 
 CS::CS() : id(nextId++), count(0), inwork(0) {}
 
-void CS::create() {
-    std::cout << "Введите название компрессорной станции: ";
-    std::getline(std::cin, name);
-    count = CheckInput<int>("Введите количество цехов: ");
 
-    inwork = CheckInput<int>("Введите количество цехов в работе: ");
-    while (inwork > count) {
-        std::cout << "Количество работающих цехов не может превышать общее количество! Введите снова: ";
-        inwork = CheckInput<int>("");
+ostream& operator<<(ostream& out, const CS& cs) {
+    cout << endl;
+    cout << "--------------" << endl;
+    cout << "Id: " << cs.id << endl;
+    cout << "Название КС: " << cs.name << endl;
+    cout << "Количество цехов: " << cs.count << endl;
+    cout << "Цехов в работе: " << cs.inwork << endl;
+    cout << "Категория: " << cs.category << endl;
+    return out;
+}
+
+ofstream& operator<<(ofstream& out, const CS& cs) {
+    out << cs.id << endl
+        << cs.name << endl
+        << cs.count << endl
+        << cs.inwork << endl
+        << cs.category << endl;
+    return out;
+}
+
+istream& operator>>(istream& in, CS& cs) {
+    cout << "ID компрессорной станции: " << cs.id << endl;
+    cout << "Введите название КС:" << endl;
+    cs.name = GetName();
+    cout << "Введите количество цехов:" << endl;
+    cs.count = GetNumber(1);
+    cout << "Введите количество цехов в работе:" << endl;
+    cs.inwork = GetNumber(0, cs.count);
+    cout << "Введите категорию КС:" << endl;
+    cs.category = GetName();
+    return in;
+}
+
+ifstream& operator>>(ifstream& in, unordered_map<int, CS>& css) {
+    int count;
+    if (((in >> count).fail()) || (in.peek() != '\n') || (count < 0)) {
+        in.clear();
+        in.ignore(100000, '\n');
+        cout << "Файл поврежден!" << endl;
+        return in;
     }
 
-    std::cout << "Введите класс станции: ";
-    std::cin >> category;
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    std::cout << "Компрессорная станция создана с ID: " << id << std::endl;
-}
+    for (int i = 0; i < count; i++) {
+        CS cs;
 
-void CS::showInfo() const {
-    std::cout << "=== Компрессорная станция (ID: " << id << ") ===" << std::endl;
-    std::cout << "Название: " << name << std::endl;
-    std::cout << "Количество цехов: " << count << std::endl;
-    std::cout << "Цехов в работе: " << inwork << std::endl;
-    std::cout << "Класс станции: " << category << std::endl;
-}
+        // Чтение ID
+        if (((in >> cs.id).fail()) || (in.peek() != '\n') || (cs.id < 0)) {
+            in.clear();
+            in.ignore(100000, '\n');
+            cout << "Файл поврежден!" << endl;
+            return in;
+        }
+        in.ignore(100000, '\n');
 
-void CS::edit() {
-    std::cout << "Текущее состояние: " << inwork << " из " << count << " цехов в работе" << std::endl;
-    std::cout << "1. Запустить цех\n2. Остановить цех\n3. Отмена\nВыберите действие: ";
-    int choice = CheckInput<int>("");
+        // Чтение названия
+        getline(in, cs.name);
+        if (((in >> cs.count).fail()) || (in.peek() != '\n') || (cs.count < 0)) {
+            in.clear();
+            in.ignore(100000, '\n');
+            cout << "Файл поврежден!" << endl;
+            return in;
+        }
 
-    switch (choice) {
-    case 1:
-        if (inwork < count) {
-            inwork++;
-            std::cout << "Цех запущен. Теперь " << inwork << " из " << count << " цехов в работе" << std::endl;
+        // Чтение цехов в работе
+        if (((in >> cs.inwork).fail()) || (in.peek() != '\n') || (cs.inwork < 0) || (cs.inwork > cs.count)) {
+            in.clear();
+            in.ignore(100000, '\n');
+            cout << "Файл поврежден!" << endl;
+            return in;
         }
-        else {
-            std::cout << "Все цехи уже работают!" << std::endl;
-        }
-        break;
-    case 2:
-        if (inwork > 0) {
-            inwork--;
-            std::cout << "Цех остановлен. Теперь " << inwork << " из " << count << " цехов в работе" << std::endl;
-        }
-        else {
-            std::cout << "Нет работающих цехов!" << std::endl;
-        }
-        break;
-    case 3:
-        std::cout << "Отмена операции" << std::endl;
-        break;
-    default:
-        std::cout << "Неверный выбор!" << std::endl;
+
+        in.ignore(100000, '\n');
+
+        // Чтение категории
+        getline(in, cs.category);
+
+        // Обновление nextId
+        CS::updateNextId(cs.id + 1);
+        css.insert({ cs.id, cs });
     }
-}
 
-void CS::saveToFile(std::ofstream& file) const {
-    file << "CS" << std::endl;
-    file << id << std::endl;
-    file << name << std::endl;
-    file << count << std::endl;
-    file << inwork << std::endl;
-    file << category << std::endl;
-}
-
-void CS::loadFromFile(std::ifstream& file) {
-    file >> id;
-    file.ignore();
-    std::getline(file, name);
-    file >> count;
-    file >> inwork;
-    file >> category;
-    file.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    updateNextId(id);
+    return in;
 }

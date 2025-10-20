@@ -7,10 +7,10 @@ class CS {
 private:
     static int nextId;
     int id;
-    std::string name;
+    string name;
     int count;
     int inwork;
-    std::string category;
+    string category;
 
 public:
     CS();
@@ -31,4 +31,9 @@ public:
 
     // Статический метод для управления ID
     static void updateNextId(int newId) { if (newId > nextId) nextId = newId; }
+
+    friend ostream& operator<<(ostream& out, const CS& cs);
+    friend istream& operator>>(istream& in, CS& cs);
+    friend ofstream& operator<<(ofstream& out, const CS& cs);
+    friend ifstream& operator>>(ifstream& in, unordered_map<int, CS>& css);
 };
