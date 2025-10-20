@@ -1,55 +1,106 @@
 #include "Pipe.h"
 #include <iostream>
+#include <unordered_map>
+#include "tools.h"
+#include "tools.cpp"
+using namespace std;
 
 int Pipe::nextId = 1;
 
 Pipe::Pipe() : id(nextId++), length(0), diameter(0), status(true) {}
 
-void Pipe::create() {
-    std::cout << "Введите название трубы: ";
-    std::getline(std::cin, name);
-    length = CheckInput<float>("Введите длину трубы: ");
-    diameter = CheckInput<int>("Введите диаметр трубы: ");
-    status = true;
-    std::cout << "Труба создана с ID: " << id << std::endl;
-}
-
-void Pipe::showInfo() const {
-    std::cout << "=== Труба (ID: " << id << ") ===" << std::endl;
-    std::cout << "Название: " << name << std::endl;
-    std::cout << "Длина: " << length << std::endl;
-    std::cout << "Диаметр: " << diameter << std::endl;
-    std::cout << "В ремонте: " << (status ? "Да" : "Нет") << std::endl;
-}
-
 void Pipe::edit() {
-    std::cout << "Текущий статус ремонта: " << (status ? "В ремонте" : "Не в ремонте") << std::endl;
-    std::cout << "Изменить статус? (1 - да, 0 - нет): ";
+    cout << "Текущий статус ремонта: " << (status ? "В ремонте" : "Не в ремонте") << endl;
+    cout << "Изменить статус? (1 - да, 0 - нет): ";
     int choice;
-    std::cin >> choice;
+    choice=GetNumber(0,1);
     if (choice == 1) {
         status = !status;
-        std::cout << "Статус изменен на: " << (status ? "В ремонте" : "Не в ремонте") << std::endl;
+        cout << "Статус изменен на: " << (status ? "В ремонте" : "Не в ремонте") << endl;
     }
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    cin.ignore(100000, '\n');
 }
 
-void Pipe::saveToFile(std::ofstream& file) const {
-    file << "PIPE" << std::endl;
-    file << id << std::endl;
-    file << name << std::endl;
-    file << length << std::endl;
-    file << diameter << std::endl;
-    file << status << std::endl;
+
+ostream& operator<<(ostream& out, const Pipe& truba)
+{
+    cout << endl;
+    cout << "--------------" << endl;
+    cout << "Id: " << truba.id << std::endl;
+    cout << "Pipe: " << truba.name << std::endl;
+    cout << "Pipe length: " << truba.length << std::endl;
+    cout << "Pipe diameter: " << truba.diameter << std::endl;
+    cout << "Pipe status: " << (truba.status ? "Да" : "Нет") << std::endl;
+    return out;
 }
 
-void Pipe::loadFromFile(std::ifstream& file) {
-    file >> id;
-    file.ignore();
-    std::getline(file, name);
-    file >> length;
-    file >> diameter;
-    file >> status;
-    file.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    updateNextId(id);
+ofstream& operator<<(ofstream& out, const Pipe& truba)
+{
+    out << truba.id << endl
+        << truba.name << endl
+        << truba.length << endl
+        << truba.diameter << endl
+        << truba.status << endl;
+    return out;
+}
+
+istream& operator>>(istream& in, Pipe& truba)
+{
+    cout << "ID of the pipe: " << truba.id << endl;
+    cout << "Input pipe's name:" << endl;
+    truba.name = GetName();
+    cout << "Input pipe's length:" << endl;
+    truba.length = GetNumber(0.01);
+    cout << "Input pipe's diameter:" << endl;
+    truba.diameter = GetNumber(1);
+    cout << "Input pipe's maintenance status (1 - in maintenance, 0 - not in maintenance):" << endl;
+    truba.status = GetNumber(0, 1);
+    return in;
+}
+
+ifstream& operator>>(ifstream& in, unordered_map<int, Pipe>& pipes)
+{
+    int count;
+    if (((in >> count).fail()) || (in.peek() != '\n') || (count < 0))
+    {
+        in.clear();
+        in.ignore(100000, '\n');
+        cout << "File is invalid!" << endl;
+        return in;
+    }
+    for (int i = 0; i < count; i++) {
+        Pipe truba;
+        if (((in >> truba.id).fail()) || (in.peek() != '\n') || (truba.id < 0))
+        {
+            in.clear();
+            in.ignore(100000, '\n');
+            cout << "File is invalid!" << endl;
+            return in;
+        }
+        in.ignore(100000, '\n');
+        getline(in, truba.name);
+        if (((in >> truba.length).fail()) || (in.peek() != '\n') || (truba.length < 0))
+        {
+            in.clear();
+            in.ignore(100000, '\n');
+            cout << "File is invalid!" << endl;
+            return in;
+        }
+        if (((in >> truba.diameter).fail()) || (in.peek() != '\n') || (truba.diameter < 0))
+        {
+            in.clear();
+            in.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "File is invalid!" << endl;
+            return in;
+        }
+        if (((in >> truba.status).fail()) || (in.peek() != '\n') || ((truba.status != 0) && (truba.status != 1)))
+        {
+            in.clear();
+            in.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "File is invalid!" << endl;
+            return in;
+        }
+        pipes.insert({ truba.id, truba });
+    }
+    return in;
 }

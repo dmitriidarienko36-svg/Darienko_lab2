@@ -1,5 +1,6 @@
 #include "CS.h"
 #include <iostream>
+using namespace std;
 
 int CS::nextId = 1;
 

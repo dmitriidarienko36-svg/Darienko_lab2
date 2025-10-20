@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <fstream>
+using namespace std;
 
 class CS {
 private:
@@ -31,5 +32,3 @@ public:
     // Статический метод для управления ID
     static void updateNextId(int newId) { if (newId > nextId) nextId = newId; }
 };
-
-#endif

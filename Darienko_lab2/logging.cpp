@@ -1,4 +1,5 @@
 #include "logging.h"
+using namespace std;
 
 logging::~logging()
 {

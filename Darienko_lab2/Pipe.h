@@ -1,6 +1,10 @@
 #pragma once
 #include <string>
+#include <iostream>
 #include <fstream>
+#include <unordered_map>
+
+using namespace std;
 
 class Pipe {
 private:
@@ -28,6 +32,9 @@ public:
 
     // Статический метод для управления ID
     static void updateNextId(int newId) { if (newId > nextId) nextId = newId; }
-};
 
-#endif
+    friend ostream& operator << (std::ostream& out, const Pipe&);
+    friend istream& operator >> (std::istream& in, Pipe&);
+    friend ofstream& operator << (std::ofstream& out, const Pipe&);
+    friend ifstream& operator >> (std::ifstream& in, unordered_map<int,Pipe>& pipes);
+};
