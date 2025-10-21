@@ -2,7 +2,7 @@
 #include <iostream>
 #include <unordered_map>
 #include <algorithm>
-#include "tools.cpp"
+#include "tools.h"
 using namespace std;
 
 int CS::nextId = 1;

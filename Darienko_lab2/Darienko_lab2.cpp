@@ -14,10 +14,11 @@ void menu() {
     cout << "1. Добавить трубу" << endl;
     cout << "2. Добавить КС" << endl;
     cout << "3. Просмотр всех объектов" << endl;
-    cout << "4. Поиск КС" << endl;
-    cout << "5. Сохранить" << endl;
-    cout << "6. Загрузить" << endl;
-    cout << "7. Выход" << endl;
+    cout << "4. Поиск труб" << endl;
+    cout << "5. Поиск КС" << endl;
+    cout << "6. Сохранить все" << endl;
+    cout << "7. Загрузить все" << endl;
+    cout << "8. Выход" << endl;
     cout << "Ваш выбор: ";
 }
 
@@ -30,36 +31,39 @@ int main() {
 
     while (true) {
         menu();
-        option = GetNumber(1, 7);
+        option = GetNumber(1, 8);
 
         switch (option) {
         case 1:
-            // AddPipe(pipes); - будет реализовано позже
-            cout << "Добавление трубы (в разработке)" << endl;
+            AddPipe(pipes);
             break;
         case 2:
             AddCS(css);
             break;
         case 3:
-            ShowAllCS(css);
-            // ShowAllPipes(pipes); - будет реализовано позже
+            ShowAllObjects(pipes, css);
             break;
         case 4: {
-            vector<int> foundIds = SearchCSMenu(css);
-            if (!foundIds.empty()) {
-                EditFoundCS(css, foundIds);
+            vector<int> foundPipeIds = SearchPipeMenu(pipes);
+            if (!foundPipeIds.empty()) {
+                EditFoundPipes(pipes, foundPipeIds);
             }
             break;
         }
-        case 5:
-            SaveCSToFile(css, "cs_data.txt");
-            // SavePipesToFile(pipes, "pipes_data.txt"); - будет реализовано позже
+        case 5: {
+            vector<int> foundCSIds = SearchCSMenu(css);
+            if (!foundCSIds.empty()) {
+                EditFoundCS(css, foundCSIds);
+            }
             break;
+        }
         case 6:
-            LoadCSFromFile(css, "cs_data.txt");
-            // LoadPipesFromFile(pipes, "pipes_data.txt"); - будет реализовано позже
+            SaveAllObjects(pipes, css);
             break;
         case 7:
+            LoadAllObjects(pipes, css);
+            break;
+        case 8:
             cout << "Выход из программы..." << endl;
             return 0;
         }
