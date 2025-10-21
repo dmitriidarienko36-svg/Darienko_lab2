@@ -125,13 +125,11 @@
   <ItemGroup>
     <ClCompile Include="CS.cpp" />
     <ClCompile Include="Darienko_lab2.cpp" />
-    <ClCompile Include="logging.cpp" />
     <ClCompile Include="Pipe.cpp" />
     <ClCompile Include="tools.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CS.h" />
-    <ClInclude Include="logging.h" />
     <ClInclude Include="Pipe.h" />
     <ClInclude Include="tools.h" />
   </ItemGroup>

@@ -48,8 +48,13 @@ public:
 
 // Функции для работы с контейнером КС
 void AddCS(unordered_map<int, CS>& css);
-void ShowAllCS(const unordered_map<int, CS>& css);
 vector<int> SearchCSMenu(const unordered_map<int, CS>& css);
 void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds);
 void SaveCSToFile(const unordered_map<int, CS>& css, const string& filename);
 void LoadCSFromFile(unordered_map<int, CS>& css, const string& filename);
+
+// Мелкие функции для конкретных действий
+vector<int> SearchCSByName(const unordered_map<int, CS>& css);
+vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css);
+void ChangeCSInWork(unordered_map<int, CS>& css, int csId);
+void DeleteCS(unordered_map<int, CS>& css, int csId);

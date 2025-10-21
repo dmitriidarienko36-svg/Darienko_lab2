@@ -57,7 +57,6 @@ ifstream& operator>>(ifstream& in, Pipe& pipe) {
     return in;
 }
 
-// Функция добавления трубы
 void AddPipe(unordered_map<int, Pipe>& pipes) {
     Pipe newPipe;
     cin >> newPipe;
@@ -65,24 +64,8 @@ void AddPipe(unordered_map<int, Pipe>& pipes) {
     cout << "Труба успешно добавлена!" << endl;
 }
 
-// Функция показа всех труб
-void ShowAllPipes(const unordered_map<int, Pipe>& pipes) {
-    if (pipes.empty()) {
-        cout << "Нет доступных труб!" << endl;
-        return;
-    }
-
-    cout << "\n=== ВСЕ ТРУБЫ ===" << endl;
-    for (const auto& pair : pipes) {
-        cout << pair.second;
-    }
-    cout << "Всего труб: " << pipes.size() << endl;
-}
-
-// Поиск труб по названию
 vector<int> SearchPipesByName(const unordered_map<int, Pipe>& pipes) {
     vector<int> foundIds;
-
     cout << "Введите название трубы для поиска: ";
     string searchName = GetName();
 
@@ -97,14 +80,11 @@ vector<int> SearchPipesByName(const unordered_map<int, Pipe>& pipes) {
             foundIds.push_back(pipe.getId());
         }
     }
-
     return foundIds;
 }
 
-// Поиск труб по статусу ремонта
 vector<int> SearchPipesByRepairStatus(const unordered_map<int, Pipe>& pipes) {
     vector<int> foundIds;
-
     cout << "Искать трубы в ремонте? (1 - да, 0 - нет): ";
     bool searchInRepair = GetNumber(0, 1);
 
@@ -114,11 +94,9 @@ vector<int> SearchPipesByRepairStatus(const unordered_map<int, Pipe>& pipes) {
             foundIds.push_back(pipe.getId());
         }
     }
-
     return foundIds;
 }
 
-// Меню поиска труб
 vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes) {
     if (pipes.empty()) {
         cout << "Нет доступных труб для поиска!" << endl;
@@ -145,11 +123,9 @@ vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes) {
             foundIds = SearchPipesByRepairStatus(pipes);
             break;
         case 3:
-            cout << "Возврат в главное меню..." << endl;
             return {};
         }
 
-        // Показ результатов поиска
         if (!foundIds.empty()) {
             cout << "\n=== РЕЗУЛЬТАТЫ ПОИСКА ===" << endl;
             for (int id : foundIds) {
@@ -160,155 +136,40 @@ vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes) {
             }
             cout << "Найдено труб: " << foundIds.size() << endl;
 
-            // Предложение редактирования
             cout << "\nВыберите действие:" << endl;
             cout << "1. Редактировать найденные трубы" << endl;
             cout << "2. Вернуться в меню поиска" << endl;
             cout << "3. Вернуться в главное меню" << endl;
-            cout << "Введите выбор: ";
 
             int actionChoice = GetNumber(1, 3);
-
-            if (actionChoice == 1) {
-                return foundIds;
-            }
-            else if (actionChoice == 3) {
-                return {};
-            }
+            if (actionChoice == 1) return foundIds;
+            if (actionChoice == 3) return {};
         }
         else {
             cout << "Трубы по заданным критериям не найдены!" << endl;
         }
-
     } while (searchChoice != 3);
 
     return {};
 }
-void EditFoundPipes(unordered_map<int, Pipe>& pipes, const vector<int>& foundIds) {
-    if (foundIds.empty()) {
-        cout << "Нет труб для редактирования!" << endl;
-        return;
-    }
-
-    cout << "\n=== НАЙДЕННЫЕ ТРУБЫ ДЛЯ РЕДАКТИРОВАНИЯ ===" << endl;
-    for (int id : foundIds) {
-        auto it = pipes.find(id);
-        if (it != pipes.end()) {
-            cout << it->second;
-        }
-    }
-
-    cout << "\nВыберите действие:" << endl;
-    cout << "1. Редактировать все найденные трубы" << endl;
-    cout << "2. Выбрать конкретные трубы для редактирования" << endl;
-    cout << "3. Вернуться в главное меню" << endl;
-    cout << "Введите выбор: ";
-
-    int choice = GetNumber(1, 3);
-
-    switch (choice) {
-    case 1: {
-        // Пакетное редактирование всех найденных труб
-        cout << "Изменить статус ремонта для всех найденных труб? (1 - да, 0 - нет): ";
-        int changeAll = GetNumber(0, 1);
-
-        if (changeAll) {
-            cout << "Установить статус 'в ремонте'? (1 - да, 0 - нет): ";
-            bool newStatus = GetNumber(0, 1);
-
-            int changedCount = 0;
-            for (int id : foundIds) {
-                auto it = pipes.find(id);
-                if (it != pipes.end()) {
-                    it->second.setRepairStatus(newStatus);
-                    changedCount++;
-                }
-            }
-            cout << "Статус ремонта изменен для " << changedCount << " труб." << endl;
-        }
-        break;
-    }
-    case 2: {
-        // Редактирование выбранных пользователем труб
-        vector<int> selectedIds = SelectPipeIds(foundIds);
-
-        if (!selectedIds.empty()) {
-            cout << "Изменить статус ремонта для выбранных труб? (1 - да, 0 - нет): ";
-            int changeSelected = GetNumber(0, 1);
-
-            if (changeSelected) {
-                cout << "Установить статус 'в ремонте'? (1 - да, 0 - нет): ";
-                bool newStatus = GetNumber(0, 1);
-
-                int changedCount = 0;
-                for (int id : selectedIds) {
-                    auto it = pipes.find(id);
-                    if (it != pipes.end()) {
-                        it->second.setRepairStatus(newStatus);
-                        changedCount++;
-                    }
-                }
-                cout << "Статус ремонта изменен для " << changedCount << " труб." << endl;
-            }
-        }
-        break;
-    }
-    case 3:
-        cout << "Возврат в главное меню..." << endl;
-        break;
-    }
-}
-// Функция для парсинга ID труб из ввода пользователя
-vector<int> ParsePipeIds(const string& input, const vector<int>& availableIds) {
-    vector<int> result;
-
-    // Используем istringstream для чтения из строки
-    istringstream ss(input);
-    string token;
-
-    while (ss >> token) {
-        try {
-            int id = stoi(token);
-            // Проверяем, что ID существует в доступных ID и еще не добавлен
-            if (find(availableIds.begin(), availableIds.end(), id) != availableIds.end() &&
-                find(result.begin(), result.end(), id) == result.end()) {
-                result.push_back(id);
-            }
-        }
-        catch (const exception& e) {
-            // Игнорируем некорректный ввод
-        }
-    }
-
-    return result;
-}
 
 vector<int> SelectPipeIds(const vector<int>& availableIds) {
     vector<int> selectedIds;
-
     cout << "\nДоступные ID труб: ";
-    for (int id : availableIds) {
-        cout << id << " ";
-    }
+    for (int id : availableIds) cout << id << " ";
     cout << endl;
 
     cout << "Вводите ID труб по одному (0 - завершить выбор):" << endl;
-
     while (true) {
         cout << "Введите ID: ";
-        int id = GetNumber(0); // 0 для завершения
+        int id = GetNumber(0);
+        if (id == 0) break;
 
-        if (id == 0) {
-            break;
-        }
-
-        // Проверяем, что ID существует в доступных
         if (find(availableIds.begin(), availableIds.end(), id) == availableIds.end()) {
-            cout << "Труба с ID " << id << " не найдена в результатах поиска!" << endl;
+            cout << "Труба с ID " << id << " не найдена!" << endl;
             continue;
         }
 
-        // Проверяем, что ID еще не добавлен
         if (find(selectedIds.begin(), selectedIds.end(), id) != selectedIds.end()) {
             cout << "Труба с ID " << id << " уже выбрана!" << endl;
             continue;
@@ -318,22 +179,127 @@ vector<int> SelectPipeIds(const vector<int>& availableIds) {
         cout << "Труба " << id << " добавлена к выбору." << endl;
     }
 
-    // Выводим выбранные ID
     if (!selectedIds.empty()) {
         cout << "\nВыбранные ID труб: ";
-        for (int id : selectedIds) {
-            cout << id << " ";
-        }
-        cout << endl;
-        cout << "Всего выбрано труб: " << selectedIds.size() << endl;
+        for (int id : selectedIds) cout << id << " ";
+        cout << endl << "Всего выбрано труб: " << selectedIds.size() << endl;
     }
     else {
         cout << "Не выбрано ни одной трубы!" << endl;
     }
-
     return selectedIds;
 }
-// Функция сохранения труб в файл
+
+void ChangePipeRepairStatus(unordered_map<int, Pipe>& pipes, const vector<int>& pipeIds) {
+    if (pipeIds.empty()) return;
+
+    cout << "Установить статус 'в ремонте'? (1 - да, 0 - нет): ";
+    bool newStatus = GetNumber(0, 1);
+
+    int changedCount = 0;
+    for (int id : pipeIds) {
+        auto it = pipes.find(id);
+        if (it != pipes.end()) {
+            it->second.setRepairStatus(newStatus);
+            changedCount++;
+        }
+    }
+    cout << "Статус ремонта изменен для " << changedCount << " труб." << endl;
+}
+
+void DeleteSelectedPipes(unordered_map<int, Pipe>& pipes, const vector<int>& pipeIds) {
+    if (pipeIds.empty()) return;
+
+    cout << "Вы уверены, что хотите удалить выбранные трубы? (1 - да, 0 - нет): ";
+    int confirm = GetNumber(0, 1);
+
+    if (confirm == 1) {
+        int deletedCount = 0;
+        for (int id : pipeIds) {
+            auto it = pipes.find(id);
+            if (it != pipes.end()) {
+                pipes.erase(it);
+                deletedCount++;
+            }
+        }
+        cout << "Удалено труб: " << deletedCount << endl;
+    }
+}
+
+void ProcessPipeAction(unordered_map<int, Pipe>& pipes, const vector<int>& selectedIds) {
+    if (selectedIds.empty()) {
+        cout << "Не выбрано ни одной трубы!" << endl;
+        return;
+    }
+
+    cout << "\nВыбрано труб: " << selectedIds.size() << endl;
+    cout << "Выберите действие:" << endl;
+    cout << "1. Изменить статус ремонта" << endl;
+    cout << "2. Удалить выбранные трубы" << endl;
+    cout << "3. Отмена" << endl;
+    cout << "Введите выбор: ";
+
+    int action = GetNumber(1, 3);
+
+    switch (action) {
+    case 1:
+        ChangePipeRepairStatus(pipes, selectedIds);
+        break;
+    case 2:
+        DeleteSelectedPipes(pipes, selectedIds);
+        break;
+    case 3:
+        cout << "Отмена действия..." << endl;
+        break;
+    }
+}
+
+void ProcessPipeSelection(unordered_map<int, Pipe>& pipes, const vector<int>& foundIds) {
+    if (foundIds.empty()) return;
+
+    cout << "\nНайдено труб: " << foundIds.size() << endl;
+    cout << "Выберите способ редактирования:" << endl;
+    cout << "1. Редактировать все найденные трубы" << endl;
+    cout << "2. Выбрать конкретные трубы" << endl;
+    cout << "3. Вернуться в меню поиска" << endl;
+    cout << "Введите выбор: ";
+
+    int choice = GetNumber(1, 3);
+
+    vector<int> selectedIds;
+
+    switch (choice) {
+    case 1:
+        selectedIds = foundIds;
+        ProcessPipeAction(pipes, selectedIds);
+        break;
+    case 2:
+        selectedIds = SelectPipeIds(foundIds);
+        ProcessPipeAction(pipes, selectedIds);
+        break;
+    case 3:
+        cout << "Возврат в меню поиска..." << endl;
+        break;
+    }
+}
+
+void EditFoundPipes(unordered_map<int, Pipe>& pipes, const vector<int>& foundIds) {
+    if (foundIds.empty()) {
+        cout << "Нет труб для редактирования!" << endl;
+        return;
+    }
+
+    cout << "\n=== НАЙДЕННЫЕ ТРУБЫ ===" << endl;
+    for (int id : foundIds) {
+        auto it = pipes.find(id);
+        if (it != pipes.end()) {
+            cout << it->second;
+        }
+    }
+
+    ProcessPipeSelection(pipes, foundIds);
+}
+
 void SavePipesToFile(const unordered_map<int, Pipe>& pipes, const string& filename) {
     ofstream file(filename);
     if (!file.is_open()) {
@@ -350,7 +316,6 @@ void SavePipesToFile(const unordered_map<int, Pipe>& pipes, const string& filena
     cout << "Трубы успешно сохранены в файл: " << filename << endl;
 }
 
-// Функция загрузки труб из файла
 void LoadPipesFromFile(unordered_map<int, Pipe>& pipes, const string& filename) {
     ifstream file(filename);
     if (!file.is_open()) {
@@ -371,7 +336,7 @@ void LoadPipesFromFile(unordered_map<int, Pipe>& pipes, const string& filename) 
             cout << "Ошибка чтения данных трубы!" << endl;
             return;
         }
-        Pipe::updateNextId(pipe.getId() + 1);
+        Pipe::updateNextId(pipe.getId());
         tempPipes.insert({ pipe.getId(), pipe });
     }
 

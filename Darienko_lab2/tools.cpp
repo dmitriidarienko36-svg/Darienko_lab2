@@ -4,11 +4,20 @@
 
 using namespace std;
 
+// Функция логирования - перезаписывает файл при каждом запуске
+void LogInput(const string& input) {
+    static ofstream logFile("program_log.txt", ios::out);
+    if (logFile.is_open()) {
+        logFile << input << endl;
+    }
+}
+
 string GetName() {
     string name;
     while (true) {
         getline(cin, name);
         if (!name.empty()) {
+            LogInput(name);
             return name;
         }
         else {
@@ -17,34 +26,15 @@ string GetName() {
     }
 }
 
-// Реализация шаблонной функции
-template <typename N>
-N GetNumber(const N left_border, const N right_border) {
-    N value;
-    while (true) {
-        cin >> value;
-        if (cin.fail() || (value < left_border) || (value > right_border) || (cin.peek() != '\n')) {
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << "Неверное значение! Попробуйте ещё раз:" << endl;
-        }
-        else {
-            cin.ignore(10000, '\n');
-            return value;
-        }
-    }
+void WaitForAnyKey() {
+    cout << "Нажмите Enter для продолжения..." << endl;
+    cin.ignore();
+    cin.get();
 }
 
-// Явные инстанциации для используемых типов
-template int GetNumber<int>(int, int);
-template double GetNumber<double>(double, double);
-template float GetNumber<float>(float, float);
-
-// Функция показа всех объектов
 void ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css) {
     cout << "\n=== ВСЕ ОБЪЕКТЫ ===" << endl;
 
-    // Показываем трубы
     if (pipes.empty()) {
         cout << "Нет доступных труб!" << endl;
     }
@@ -56,7 +46,6 @@ void ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<i
         cout << "Всего труб: " << pipes.size() << endl;
     }
 
-    // Показываем КС
     if (css.empty()) {
         cout << "Нет доступных КС!" << endl;
     }
@@ -69,7 +58,6 @@ void ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<i
     }
 }
 
-// Функция сохранения всех объектов
 void SaveAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css) {
     string filename;
 
@@ -82,7 +70,6 @@ void SaveAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<i
     cout << "Все объекты успешно сохранены!" << endl;
 }
 
-// Функция загрузки всех объектов
 void LoadAllObjects(unordered_map<int, Pipe>& pipes, unordered_map<int, CS>& css) {
     string filename;
 

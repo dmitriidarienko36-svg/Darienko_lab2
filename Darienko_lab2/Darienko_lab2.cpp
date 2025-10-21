@@ -29,6 +29,8 @@ int main() {
     unordered_map<int, CS> css;
     int option;
 
+    cout << "Логирование активно. Все входные данные записываются в program_log.txt" << endl;
+
     while (true) {
         menu();
         option = GetNumber(1, 8);

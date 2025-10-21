@@ -60,7 +60,6 @@ ifstream& operator>>(ifstream& in, CS& cs) {
     return in;
 }
 
-// Функция добавления КС
 void AddCS(unordered_map<int, CS>& css) {
     CS newCS;
     cin >> newCS;
@@ -68,30 +67,13 @@ void AddCS(unordered_map<int, CS>& css) {
     cout << "КС успешно добавлена!" << endl;
 }
 
-// Функция показа всех КС
-void ShowAllCS(const unordered_map<int, CS>& css) {
-    if (css.empty()) {
-        cout << "Нет доступных КС!" << endl;
-        return;
-    }
-
-    cout << "\n=== ВСЕ КОМПРЕССОРНЫЕ СТАНЦИИ ===" << endl;
-    for (const auto& pair : css) {
-        cout << pair.second;
-    }
-    cout << "Всего КС: " << css.size() << endl;
-}
-
-// Поиск КС по названию
 vector<int> SearchCSByName(const unordered_map<int, CS>& css) {
     vector<int> foundIds;
-
     cout << "Введите название КС для поиска: ";
     string searchName = GetName();
 
     for (const auto& pair : css) {
         const CS& cs = pair.second;
-        // Поиск по частичному совпадению (без учета регистра)
         string csNameLower = cs.getName();
         string searchNameLower = searchName;
         transform(csNameLower.begin(), csNameLower.end(), csNameLower.begin(), ::tolower);
@@ -101,17 +83,13 @@ vector<int> SearchCSByName(const unordered_map<int, CS>& css) {
             foundIds.push_back(cs.getId());
         }
     }
-
     return foundIds;
 }
 
-// Поиск КС по проценту незадействованных цехов
 vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css) {
     vector<int> foundIds;
-
     cout << "Введите минимальный процент незадействованных цехов: ";
     double minPercent = GetNumber(0.0, 100.0);
-
     cout << "Введите максимальный процент незадействованных цехов: ";
     double maxPercent = GetNumber(minPercent, 100.0);
 
@@ -122,11 +100,9 @@ vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css) {
             foundIds.push_back(cs.getId());
         }
     }
-
     return foundIds;
 }
 
-// Меню поиска КС
 vector<int> SearchCSMenu(const unordered_map<int, CS>& css) {
     if (css.empty()) {
         cout << "Нет доступных КС для поиска!" << endl;
@@ -153,11 +129,9 @@ vector<int> SearchCSMenu(const unordered_map<int, CS>& css) {
             foundIds = SearchCSByUnusedPercentage(css);
             break;
         case 3:
-            cout << "Возврат в главное меню..." << endl;
             return {};
         }
 
-        // Показ результатов поиска
         if (!foundIds.empty()) {
             cout << "\n=== РЕЗУЛЬТАТЫ ПОИСКА ===" << endl;
             for (int id : foundIds) {
@@ -168,40 +142,62 @@ vector<int> SearchCSMenu(const unordered_map<int, CS>& css) {
             }
             cout << "Найдено КС: " << foundIds.size() << endl;
 
-            // Предложение редактирования
             cout << "\nВыберите действие:" << endl;
             cout << "1. Редактировать найденные КС" << endl;
             cout << "2. Вернуться в меню поиска" << endl;
             cout << "3. Вернуться в главное меню" << endl;
-            cout << "Введите выбор: ";
 
             int actionChoice = GetNumber(1, 3);
-
-            if (actionChoice == 1) {
-                return foundIds; // Возвращаем найденные ID для редактирования
-            }
-            else if (actionChoice == 3) {
-                return {};
-            }
+            if (actionChoice == 1) return foundIds;
+            if (actionChoice == 3) return {};
         }
         else {
             cout << "КС по заданным критериям не найдены!" << endl;
         }
-
     } while (searchChoice != 3);
 
     return {};
 }
 
-// Редактирование найденных КС
+void ChangeCSInWork(unordered_map<int, CS>& css, int csId) {
+    auto it = css.find(csId);
+    if (it == css.end()) {
+        cout << "КС с ID " << csId << " не существует!" << endl;
+        return;
+    }
+
+    CS& cs = it->second;
+    cout << "Текущее количество рабочих цехов: " << cs.getInwork() << endl;
+    cout << "Максимально возможное: " << cs.getCount() << endl;
+    cout << "Введите новое количество рабочих цехов: ";
+    int newInwork = GetNumber(0, cs.getCount());
+    cs.setInwork(newInwork);
+    cout << "Количество рабочих цехов обновлено!" << endl;
+}
+
+void DeleteCS(unordered_map<int, CS>& css, int csId) {
+    auto it = css.find(csId);
+    if (it == css.end()) {
+        cout << "КС с ID " << csId << " не существует!" << endl;
+        return;
+    }
+
+    cout << "Вы уверены, что хотите удалить КС '" << it->second.getName() << "'? (1 - да, 0 - нет): ";
+    int confirm = GetNumber(0, 1);
+    if (confirm == 1) {
+        css.erase(it);
+        cout << "КС удалена!" << endl;
+    }
+}
+
 void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds) {
     if (foundIds.empty()) {
         cout << "Нет КС для редактирования!" << endl;
         return;
     }
 
-    // Показываем найденные КС еще раз
-    cout << "\n=== НАЙДЕННЫЕ КС ДЛЯ РЕДАКТИРОВАНИЯ ===" << endl;
+    // Показываем найденные КС
+    cout << "\n=== НАЙДЕННЫЕ КС ===" << endl;
     for (int id : foundIds) {
         auto it = css.find(id);
         if (it != css.end()) {
@@ -209,7 +205,8 @@ void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds) {
         }
     }
 
-    cout << "Введите ID КС для редактирования: ";
+    // Выбор конкретной КС для редактирования
+    cout << "\nВведите ID КС для редактирования: ";
     int editId = GetNumber(1);
 
     // Проверяем, что ID есть в найденных
@@ -218,46 +215,35 @@ void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds) {
         return;
     }
 
-    auto it = css.find(editId);
-    if (it == css.end()) {
-        cout << "КС с ID " << editId << " не существует!" << endl;
-        return;
-    }
-
-    CS& cs = it->second;
+    // Меню действий для выбранной КС
     int choice;
-
     do {
+        auto it = css.find(editId);
+        if (it == css.end()) {
+            cout << "КС с ID " << editId << " не существует!" << endl;
+            return;
+        }
+
+        CS& cs = it->second;
+
         cout << "\n=== РЕДАКТИРОВАНИЕ КС ===" << endl;
         cout << cs;
         cout << "\nВыберите действие:" << endl;
-        cout << "1. Удалить КС" << endl;
-        cout << "2. Изменить количество рабочих цехов" << endl;
+        cout << "1. Изменить количество рабочих цехов" << endl;
+        cout << "2. Удалить КС" << endl;
         cout << "3. Вернуться в главное меню" << endl;
         cout << "Введите выбор: ";
 
         choice = GetNumber(1, 3);
 
         switch (choice) {
-        case 1: {
-            cout << "Вы уверены, что хотите удалить КС '" << cs.getName() << "'? (1 - да, 0 - нет): ";
-            int confirm = GetNumber(0, 1);
-            if (confirm == 1) {
-                css.erase(it);
-                cout << "КС удалена!" << endl;
-                return;
-            }
+        case 1:
+            ChangeCSInWork(css, editId);
             break;
-        }
-        case 2: {
-            cout << "Текущее количество рабочих цехов: " << cs.getInwork() << endl;
-            cout << "Максимально возможное: " << cs.getCount() << endl;
-            cout << "Введите новое количество рабочих цехов: ";
-            int newInwork = GetNumber(0, cs.getCount());
-            cs.setInwork(newInwork);
-            cout << "Количество рабочих цехов обновлено!" << endl;
-            break;
-        }
+        case 2:
+            DeleteCS(css, editId);
+            // После удаления выходим из меню
+            return;
         case 3:
             cout << "Возврат в главное меню..." << endl;
             break;
@@ -265,7 +251,6 @@ void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds) {
     } while (choice != 3);
 }
 
-// Функция сохранения КС в файл
 void SaveCSToFile(const unordered_map<int, CS>& css, const string& filename) {
     ofstream file(filename);
     if (!file.is_open()) {
@@ -282,7 +267,6 @@ void SaveCSToFile(const unordered_map<int, CS>& css, const string& filename) {
     cout << "КС успешно сохранены в файл: " << filename << endl;
 }
 
-// Функция загрузки КС из файла
 void LoadCSFromFile(unordered_map<int, CS>& css, const string& filename) {
     ifstream file(filename);
     if (!file.is_open()) {
