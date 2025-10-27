@@ -7,14 +7,12 @@
 using namespace std;
 
 class Pipe {
-private:
-    static int nextId;
-    int id;
-    string name;
-    double length;
-    int diameter;
-    bool inRepair;
-
+static int nextId;
+int id;
+string name;
+double length;
+int diameter;
+bool inRepair;
 public:
     Pipe();
     Pipe(int id, string name, double length, int diameter, bool inRepair);

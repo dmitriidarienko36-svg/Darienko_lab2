@@ -6,13 +6,12 @@
 using namespace std;
 
 class CS {
-private:
-    static int nextId;
-    int id;
-    string name;
-    int count;
-    int inwork;
-    string category;
+static int nextId;
+int id;
+string name;
+int count;
+int inwork;
+string category;
 
 public:
     CS();
@@ -53,7 +52,6 @@ void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds);
 void SaveCSToFile(const unordered_map<int, CS>& css, const string& filename);
 void LoadCSFromFile(unordered_map<int, CS>& css, const string& filename);
 
-// Мелкие функции для конкретных действий
 vector<int> SearchCSByName(const unordered_map<int, CS>& css);
 vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css);
 void ChangeCSInWork(unordered_map<int, CS>& css, int csId);

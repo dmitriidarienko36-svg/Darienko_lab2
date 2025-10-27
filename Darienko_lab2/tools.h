@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <fstream>
 
-// Forward declarations
+// Предварительные объявления
 class Pipe;
 class CS;
 

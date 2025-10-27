@@ -78,6 +78,10 @@ vector<int> SearchCSByName(const unordered_map<int, CS>& css) {
         string searchNameLower = searchName;
         transform(csNameLower.begin(), csNameLower.end(), csNameLower.begin(), ::tolower);
         transform(searchNameLower.begin(), searchNameLower.end(), searchNameLower.begin(), ::tolower);
+        //csNameLower.begin() - итератор на начало диапазона
+        //csNameLower.end() - итератор на конец диапазона
+        //csNameLower.begin() - итератор на начало выходного диапазона(может совпадать с входным)
+        //::tolower - функци€ преобразовани€
 
         if (csNameLower.find(searchNameLower) != string::npos) {
             foundIds.push_back(cs.getId());
@@ -167,6 +171,7 @@ void ChangeCSInWork(unordered_map<int, CS>& css, int csId) {
     }
 
     CS& cs = it->second;
+    //it->second - доступ к значению (объекту CS) через итератор
     cout << "“екущее количество рабочих цехов: " << cs.getInwork() << endl;
     cout << "ћаксимально возможное: " << cs.getCount() << endl;
     cout << "¬ведите новое количество рабочих цехов: ";
