@@ -336,7 +336,7 @@ void LoadPipesFromFile(unordered_map<int, Pipe>& pipes, const string& filename) 
             cout << "Ошибка чтения данных трубы!" << endl;
             return;
         }
-        Pipe::updateNextId(pipe.getId());
+        Pipe::updateNextId(pipe.getId()+1);
         tempPipes.insert({ pipe.getId(), pipe });
     }
 
