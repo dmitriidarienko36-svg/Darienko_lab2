@@ -38,8 +38,6 @@ public:
 void AddPipe(unordered_map<int, Pipe>& pipes);
 vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes);
 void EditFoundPipes(unordered_map<int, Pipe>& pipes, const vector<int>& foundIds);
-void SavePipesToFile(const unordered_map<int, Pipe>& pipes, const string& filename);
-void LoadPipesFromFile(unordered_map<int, Pipe>& pipes, const string& filename);
 vector<int> SelectPipeIds(const vector<int>& availableIds);
 
 // Мелкие функции для конкретных действий

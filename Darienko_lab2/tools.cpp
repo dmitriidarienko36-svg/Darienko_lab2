@@ -64,10 +64,28 @@ void SaveAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<i
     cout << "Введите имя файла для сохранения (без расширения): ";
     filename = GetName();
 
-    SavePipesToFile(pipes, filename + "_pipes.txt");
-    SaveCSToFile(css, filename + "_cs.txt");
+    ofstream file(filename + ".txt");
+    if (!file.is_open()) {
+        cout << "Ошибка открытия файла для записи!" << endl;
+        return;
+    }
 
-    cout << "Все объекты успешно сохранены!" << endl;
+    // Сначала записываем количество труб
+    file << pipes.size() << endl;
+    // Затем все трубы
+    for (const auto& pair : pipes) {
+        file << pair.second;
+    }
+
+    // Затем количество КС
+    file << css.size() << endl;
+    // Затем все КС
+    for (const auto& pair : css) {
+        file << pair.second;
+    }
+
+    file.close();
+    cout << "Все объекты успешно сохранены в файл: " << filename + ".txt" << endl;
 }
 
 void LoadAllObjects(unordered_map<int, Pipe>& pipes, unordered_map<int, CS>& css) {
@@ -76,8 +94,50 @@ void LoadAllObjects(unordered_map<int, Pipe>& pipes, unordered_map<int, CS>& css
     cout << "Введите имя файла для загрузки (без расширения): ";
     filename = GetName();
 
-    LoadPipesFromFile(pipes, filename + "_pipes.txt");
-    LoadCSFromFile(css, filename + "_cs.txt");
+    ifstream file(filename + ".txt");
+    if (!file.is_open()) {
+        cout << "Ошибка открытия файла для чтения!" << endl;
+        return;
+    }
 
-    cout << "Все объекты успешно загружены!" << endl;
+    // Читаем количество труб
+    int pipeCount;
+    if (!(file >> pipeCount) || pipeCount < 0) {
+        cout << "Файл поврежден! Ошибка чтения количества труб." << endl;
+        return;
+    }
+
+    unordered_map<int, Pipe> tempPipes;
+    for (int i = 0; i < pipeCount; i++) {
+        Pipe pipe;
+        if (!(file >> pipe)) {
+            cout << "Ошибка чтения данных трубы!" << endl;
+            return;
+        }
+        Pipe::updateNextId(pipe.getId() + 1);
+        tempPipes.insert({ pipe.getId(), pipe });
+    }
+
+    // Читаем количество КС
+    int csCount;
+    if (!(file >> csCount) || csCount < 0) {
+        cout << "Файл поврежден! Ошибка чтения количества КС." << endl;
+        return;
+    }
+
+    unordered_map<int, CS> tempCSS;
+    for (int i = 0; i < csCount; i++) {
+        CS cs;
+        if (!(file >> cs)) {
+            cout << "Ошибка чтения данных КС!" << endl;
+            return;
+        }
+        CS::updateNextId(cs.getId() + 1);
+        tempCSS.insert({ cs.getId(), cs });
+    }
+
+    pipes = tempPipes;
+    css = tempCSS;
+    file.close();
+    cout << "Все объекты успешно загружены из файла: " << filename + ".txt" << endl;
 }

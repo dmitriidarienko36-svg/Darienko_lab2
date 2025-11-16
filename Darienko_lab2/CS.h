@@ -49,8 +49,6 @@ public:
 void AddCS(unordered_map<int, CS>& css);
 vector<int> SearchCSMenu(const unordered_map<int, CS>& css);
 void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds);
-void SaveCSToFile(const unordered_map<int, CS>& css, const string& filename);
-void LoadCSFromFile(unordered_map<int, CS>& css, const string& filename);
 
 vector<int> SearchCSByName(const unordered_map<int, CS>& css);
 vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css);
