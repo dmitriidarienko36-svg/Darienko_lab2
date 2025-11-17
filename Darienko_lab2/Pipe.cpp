@@ -8,10 +8,10 @@ using namespace std;
 
 int Pipe::nextId = 1;
 
-Pipe::Pipe() : id(nextId++), length(0.0), diameter(0), inRepair(false) {}
+Pipe::Pipe() : id(nextId++), length(0.0), diameter(0), inRepair(false), connectionId(-1) {}
 
 Pipe::Pipe(int id, string name, double length, int diameter, bool inRepair)
-    : id(id), name(name), length(length), diameter(diameter), inRepair(inRepair) {
+    : id(id), name(name), length(length), diameter(diameter), inRepair(inRepair), connectionId(-1) {
     updateNextId(id + 1);
 }
 
@@ -22,6 +22,7 @@ ostream& operator<<(ostream& out, const Pipe& pipe) {
     out << "Длина: " << pipe.length << endl;
     out << "Диаметр: " << pipe.diameter << endl;
     out << "В ремонте: " << (pipe.inRepair ? "Да" : "Нет") << endl;
+    out << "Соединение: " << (pipe.isConnected() ? "ID " + to_string(pipe.connectionId) : "Нет") << endl;
     return out;
 }
 
@@ -30,7 +31,8 @@ ofstream& operator<<(ofstream& out, const Pipe& pipe) {
         << pipe.name << endl
         << pipe.length << endl
         << pipe.diameter << endl
-        << pipe.inRepair << endl;
+        << pipe.inRepair << endl
+        << pipe.connectionId << endl;
     return out;
 }
 
@@ -40,10 +42,10 @@ istream& operator>>(istream& in, Pipe& pipe) {
     pipe.name = GetName();
     cout << "Введите длину трубы:" << endl;
     pipe.length = GetNumber(0.01);
-    cout << "Введите диаметр трубы:" << endl;
-    pipe.diameter = GetNumber(1);
+    pipe.diameter = GetPipeDiameter();
     cout << "Труба в ремонте? (1 - да, 0 - нет):" << endl;
     pipe.inRepair = GetNumber(0, 1);
+    pipe.connectionId = -1; // Новая труба не соединена
     return in;
 }
 
@@ -54,6 +56,7 @@ ifstream& operator>>(ifstream& in, Pipe& pipe) {
     in >> pipe.length;
     in >> pipe.diameter;
     in >> pipe.inRepair;
+    in >> pipe.connectionId;
     return in;
 }
 
@@ -207,53 +210,6 @@ void ChangePipeRepairStatus(unordered_map<int, Pipe>& pipes, const vector<int>& 
     cout << "Статус ремонта изменен для " << changedCount << " труб." << endl;
 }
 
-void DeleteSelectedPipes(unordered_map<int, Pipe>& pipes, const vector<int>& pipeIds) {
-    if (pipeIds.empty()) return;
-
-    cout << "Вы уверены, что хотите удалить выбранные трубы? (1 - да, 0 - нет): ";
-    int confirm = GetNumber(0, 1);
-
-    if (confirm == 1) {
-        int deletedCount = 0;
-        for (int id : pipeIds) {
-            auto it = pipes.find(id);
-            if (it != pipes.end()) {
-                pipes.erase(it);
-                deletedCount++;
-            }
-        }
-        cout << "Удалено труб: " << deletedCount << endl;
-    }
-}
-
-void ProcessPipeAction(unordered_map<int, Pipe>& pipes, const vector<int>& selectedIds) {
-    if (selectedIds.empty()) {
-        cout << "Не выбрано ни одной трубы!" << endl;
-        return;
-    }
-
-    cout << "\nВыбрано труб: " << selectedIds.size() << endl;
-    cout << "Выберите действие:" << endl;
-    cout << "1. Изменить статус ремонта" << endl;
-    cout << "2. Удалить выбранные трубы" << endl;
-    cout << "3. Отмена" << endl;
-    cout << "Введите выбор: ";
-
-    int action = GetNumber(1, 3);
-
-    switch (action) {
-    case 1:
-        ChangePipeRepairStatus(pipes, selectedIds);
-        break;
-    case 2:
-        DeleteSelectedPipes(pipes, selectedIds);
-        break;
-    case 3:
-        cout << "Отмена действия..." << endl;
-        break;
-    }
-}
-
 void ProcessPipeSelection(unordered_map<int, Pipe>& pipes, const vector<int>& foundIds) {
     if (foundIds.empty()) return;
 
@@ -271,15 +227,20 @@ void ProcessPipeSelection(unordered_map<int, Pipe>& pipes, const vector<int>& fo
     switch (choice) {
     case 1:
         selectedIds = foundIds;
-        ProcessPipeAction(pipes, selectedIds);
         break;
     case 2:
         selectedIds = SelectPipeIds(foundIds);
-        ProcessPipeAction(pipes, selectedIds);
         break;
     case 3:
         cout << "Возврат в меню поиска..." << endl;
         break;
+    }
+
+    if (!selectedIds.empty()) {
+        // Используем функцию из tools для обработки с учетом соединений
+        unordered_map<int, Connection> emptyConnections;
+        unordered_map<int, CS> emptyCSS;
+        ProcessPipeActionWithConnections(pipes, selectedIds, emptyConnections, emptyCSS);
     }
 }
 

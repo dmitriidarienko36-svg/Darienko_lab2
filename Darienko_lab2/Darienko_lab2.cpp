@@ -5,6 +5,7 @@
 #include <vector>
 #include "Pipe.h"
 #include "CS.h"
+#include "Connection.h"
 #include "tools.h"
 
 using namespace std;
@@ -16,9 +17,12 @@ void menu() {
     cout << "3. Просмотр всех объектов" << endl;
     cout << "4. Поиск труб" << endl;
     cout << "5. Поиск КС" << endl;
-    cout << "6. Сохранить все" << endl;
-    cout << "7. Загрузить все" << endl;
-    cout << "8. Выход" << endl;
+    cout << "6. Создать соединение" << endl;
+    cout << "7. Просмотр всех соединений" << endl;
+    cout << "8. Удалить соединение" << endl;
+    cout << "9. Сохранить все" << endl;
+    cout << "10. Загрузить все" << endl;
+    cout << "11. Выход" << endl;
     cout << "Ваш выбор: ";
 }
 
@@ -27,13 +31,14 @@ int main() {
 
     unordered_map<int, Pipe> pipes;
     unordered_map<int, CS> css;
+    unordered_map<int, Connection> connections;
     int option;
 
     cout << "Логирование активно. Все входные данные записываются в program_log.txt" << endl;
 
     while (true) {
         menu();
-        option = GetNumber(1, 8);
+        option = GetNumber(1, 11);
 
         switch (option) {
         case 1:
@@ -55,17 +60,29 @@ int main() {
         case 5: {
             vector<int> foundCSIds = SearchCSMenu(css);
             if (!foundCSIds.empty()) {
-                EditFoundCS(css, foundCSIds);
+                EditFoundCSWithConnections(css, foundCSIds, connections, pipes);
             }
             break;
         }
         case 6:
-            SaveAllObjects(pipes, css);
+            CreateConnection(connections, css, pipes);
             break;
         case 7:
-            LoadAllObjects(pipes, css);
+            ShowAllConnections(connections, css, pipes);
             break;
-        case 8:
+        case 8: {
+            cout << "Введите ID соединения для удаления: ";
+            int connId = GetNumber(1);
+            DeleteConnection(connections, css, pipes, connId);
+            break;
+        }
+        case 9:
+            SaveAllObjects(pipes, css, connections);
+            break;
+        case 10:
+            LoadAllObjects(pipes, css, connections);
+            break;
+        case 11:
             cout << "Выход из программы..." << endl;
             return 0;
         }

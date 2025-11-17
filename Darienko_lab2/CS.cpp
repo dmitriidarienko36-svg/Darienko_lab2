@@ -24,6 +24,7 @@ ostream& operator<<(ostream& out, const CS& cs) {
     cout << "Незадействовано цехов: " << (cs.count - cs.inwork) << endl;
     cout << "Процент незадействованных: " << cs.getUnusedPercentage() << "%" << endl;
     cout << "Категория: " << cs.category << endl;
+    cout << "Соединений: " << cs.connectionIds.size() << endl;
     return out;
 }
 
@@ -32,7 +33,11 @@ ofstream& operator<<(ofstream& out, const CS& cs) {
         << cs.name << endl
         << cs.count << endl
         << cs.inwork << endl
-        << cs.category << endl;
+        << cs.category << endl
+        << cs.connectionIds.size() << endl;
+    for (int connId : cs.connectionIds) {
+        out << connId << endl;
+    }
     return out;
 }
 
@@ -46,6 +51,7 @@ istream& operator>>(istream& in, CS& cs) {
     cs.inwork = GetNumber(0, cs.count);
     cout << "Введите категорию КС:" << endl;
     cs.category = GetName();
+    cs.connectionIds.clear(); // Новая КС не имеет соединений
     return in;
 }
 
@@ -57,6 +63,15 @@ ifstream& operator>>(ifstream& in, CS& cs) {
     in >> cs.inwork;
     in.ignore();
     getline(in, cs.category);
+
+    int connCount;
+    in >> connCount;
+    cs.connectionIds.clear();
+    for (int i = 0; i < connCount; i++) {
+        int connId;
+        in >> connId;
+        cs.connectionIds.push_back(connId);
+    }
     return in;
 }
 
@@ -78,10 +93,6 @@ vector<int> SearchCSByName(const unordered_map<int, CS>& css) {
         string searchNameLower = searchName;
         transform(csNameLower.begin(), csNameLower.end(), csNameLower.begin(), ::tolower);
         transform(searchNameLower.begin(), searchNameLower.end(), searchNameLower.begin(), ::tolower);
-        //csNameLower.begin() - итератор на начало диапазона
-        //csNameLower.end() - итератор на конец диапазона
-        //csNameLower.begin() - итератор на начало выходного диапазона(может совпадать с входным)
-        //::tolower - функция преобразования
 
         if (csNameLower.find(searchNameLower) != string::npos) {
             foundIds.push_back(cs.getId());
@@ -171,87 +182,10 @@ void ChangeCSInWork(unordered_map<int, CS>& css, int csId) {
     }
 
     CS& cs = it->second;
-    //it->second - доступ к значению (объекту CS) через итератор
     cout << "Текущее количество рабочих цехов: " << cs.getInwork() << endl;
     cout << "Максимально возможное: " << cs.getCount() << endl;
     cout << "Введите новое количество рабочих цехов: ";
     int newInwork = GetNumber(0, cs.getCount());
     cs.setInwork(newInwork);
     cout << "Количество рабочих цехов обновлено!" << endl;
-}
-
-void DeleteCS(unordered_map<int, CS>& css, int csId) {
-    auto it = css.find(csId);
-    if (it == css.end()) {
-        cout << "КС с ID " << csId << " не существует!" << endl;
-        return;
-    }
-
-    cout << "Вы уверены, что хотите удалить КС '" << it->second.getName() << "'? (1 - да, 0 - нет): ";
-    int confirm = GetNumber(0, 1);
-    if (confirm == 1) {
-        css.erase(it);
-        cout << "КС удалена!" << endl;
-    }
-}
-
-void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds) {
-    if (foundIds.empty()) {
-        cout << "Нет КС для редактирования!" << endl;
-        return;
-    }
-
-    // Показываем найденные КС
-    cout << "\n=== НАЙДЕННЫЕ КС ===" << endl;
-    for (int id : foundIds) {
-        auto it = css.find(id);
-        if (it != css.end()) {
-            cout << it->second;
-        }
-    }
-
-    // Выбор конкретной КС для редактирования
-    cout << "\nВведите ID КС для редактирования: ";
-    int editId = GetNumber(1);
-
-    // Проверяем, что ID есть в найденных
-    if (find(foundIds.begin(), foundIds.end(), editId) == foundIds.end()) {
-        cout << "КС с ID " << editId << " не найдена в результатах поиска!" << endl;
-        return;
-    }
-
-    // Меню действий для выбранной КС
-    int choice;
-    do {
-        auto it = css.find(editId);
-        if (it == css.end()) {
-            cout << "КС с ID " << editId << " не существует!" << endl;
-            return;
-        }
-
-        CS& cs = it->second;
-
-        cout << "\n=== РЕДАКТИРОВАНИЕ КС ===" << endl;
-        cout << cs;
-        cout << "\nВыберите действие:" << endl;
-        cout << "1. Изменить количество рабочих цехов" << endl;
-        cout << "2. Удалить КС" << endl;
-        cout << "3. Вернуться в главное меню" << endl;
-        cout << "Введите выбор: ";
-
-        choice = GetNumber(1, 3);
-
-        switch (choice) {
-        case 1:
-            ChangeCSInWork(css, editId);
-            break;
-        case 2:
-            DeleteCS(css, editId);
-            // После удаления выходим из меню
-            return;
-        case 3:
-            cout << "Возврат в главное меню..." << endl;
-            break;
-        }
-    } while (choice != 3);
 }

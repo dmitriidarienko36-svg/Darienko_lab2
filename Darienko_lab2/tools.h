@@ -3,10 +3,9 @@
 #include <string>
 #include <unordered_map>
 #include <fstream>
-
-// Предварительные объявления
-class Pipe;
-class CS;
+#include "Pipe.h"
+#include "CS.h"
+#include "Connection.h"
 
 using namespace std;
 
@@ -35,10 +34,59 @@ N GetNumber(const N left_border = 0, const N right_border = 100000) {
 // Функция для получения имени
 string GetName();
 
+// Функция для получения диаметра трубы
+int GetPipeDiameter();
+
 // Функции для работы с объектами
 void ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css);
-void SaveAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css);
-void LoadAllObjects(unordered_map<int, Pipe>& pipes, unordered_map<int, CS>& css);
+void SaveAllObjects(const unordered_map<int, Pipe>& pipes,
+    const unordered_map<int, CS>& css,
+    const unordered_map<int, Connection>& connections);
+void LoadAllObjects(unordered_map<int, Pipe>& pipes,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Connection>& connections);
 
-// Функция паузы
+// Функции для работы с соединениями
+void CreateConnection(unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Pipe>& pipes);
+void DeleteConnection(unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Pipe>& pipes,
+    int connId);
+void ShowAllConnections(const unordered_map<int, Connection>& connections,
+    const unordered_map<int, CS>& css,
+    const unordered_map<int, Pipe>& pipes);
+void DeleteConnectionsByCS(unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Pipe>& pipes,
+    int csId);
+void DeleteConnectionsByPipe(unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Pipe>& pipes,
+    int pipeId);
+
+// Функции для удаления с учетом соединений
+void DeleteCSWithConnections(unordered_map<int, CS>& css,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, Pipe>& pipes,
+    int csId);
+void DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
+    const vector<int>& pipeIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css);
+
+// Функции редактирования с учетом соединений
+void EditFoundCSWithConnections(unordered_map<int, CS>& css,
+    const vector<int>& foundIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, Pipe>& pipes);
+void ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
+    const vector<int>& selectedIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css);
+bool ConnectionExists(const unordered_map<int, Connection>& connections, int cs1Id, int cs2Id);
+
+// Вспомогательные функции
+bool IsValidDiameter(int diameter);
 void WaitForAnyKey();

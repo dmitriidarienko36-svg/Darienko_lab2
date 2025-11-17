@@ -6,12 +6,13 @@
 using namespace std;
 
 class CS {
-static int nextId;
-int id;
-string name;
-int count;
-int inwork;
-string category;
+    static int nextId;
+    int id;
+    string name;
+    int count;
+    int inwork;
+    string category;
+    vector<int> connectionIds; // ID соединений, в которых участвует КС
 
 public:
     CS();
@@ -23,12 +24,19 @@ public:
     int getCount() const { return count; }
     int getInwork() const { return inwork; }
     string getCategory() const { return category; }
+    const vector<int>& getConnectionIds() const { return connectionIds; }
+    bool isConnected() const { return !connectionIds.empty(); }
 
     // Сеттеры
     void setInwork(int newInwork) {
         if (newInwork >= 0 && newInwork <= count)
             inwork = newInwork;
     }
+    void addConnection(int connId) { connectionIds.push_back(connId); }
+    void removeConnection(int connId) {
+        connectionIds.erase(remove(connectionIds.begin(), connectionIds.end(), connId), connectionIds.end());
+    }
+    void clearConnections() { connectionIds.clear(); }
 
     // Расчет процента незадействованных цехов
     double getUnusedPercentage() const {
@@ -48,9 +56,6 @@ public:
 // Функции для работы с контейнером КС
 void AddCS(unordered_map<int, CS>& css);
 vector<int> SearchCSMenu(const unordered_map<int, CS>& css);
-void EditFoundCS(unordered_map<int, CS>& css, const vector<int>& foundIds);
-
 vector<int> SearchCSByName(const unordered_map<int, CS>& css);
 vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css);
 void ChangeCSInWork(unordered_map<int, CS>& css, int csId);
-void DeleteCS(unordered_map<int, CS>& css, int csId);

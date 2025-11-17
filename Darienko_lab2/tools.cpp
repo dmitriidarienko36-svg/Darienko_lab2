@@ -1,7 +1,6 @@
 #include "tools.h"
-#include "Pipe.h"
-#include "CS.h"
-
+#include <iostream>
+#include <algorithm>
 using namespace std;
 
 // Функция логирования - перезаписывает файл при каждом запуске
@@ -22,6 +21,33 @@ string GetName() {
         }
         else {
             cout << "Неверный ввод. Пожалуйста, введите непустое название: ";
+        }
+    }
+}
+
+// Функция для получения диаметра трубы с проверкой допустимых значений
+int GetPipeDiameter() {
+    while (true) {
+        cout << "Выберите диаметр трубы:" << endl;
+        cout << "1. 500 мм" << endl;
+        cout << "2. 700 мм" << endl;
+        cout << "3. 1000 мм" << endl;
+        cout << "4. 1400 мм" << endl;
+        cout << "Введите номер варианта (1-4): ";
+
+        int choice = GetNumber(1, 4);
+
+        switch (choice) {
+        case 1:
+            return 500;
+        case 2:
+            return 700;
+        case 3:
+            return 1000;
+        case 4:
+            return 1400;
+        default:
+            cout << "Неверный выбор! Пожалуйста, выберите вариант от 1 до 4." << endl;
         }
     }
 }
@@ -58,7 +84,494 @@ void ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<i
     }
 }
 
-void SaveAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css) {
+// Функция для проверки допустимого диаметра
+bool IsValidDiameter(int diameter) {
+    return diameter == 500 || diameter == 700 || diameter == 1000 || diameter == 1400;
+}
+
+// Функция для проверки существования соединения между двумя КС
+bool ConnectionExists(const unordered_map<int, Connection>& connections, int cs1Id, int cs2Id) {
+    for (const auto& pair : connections) {
+        const Connection& conn = pair.second;
+        // Проверяем в обоих направлениях (cs1->cs2 и cs2->cs1)
+        if ((conn.getCsInId() == cs1Id && conn.getCsOutId() == cs2Id) ||
+            (conn.getCsInId() == cs2Id && conn.getCsOutId() == cs1Id)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Функция для создания соединения с проверками
+void CreateConnection(unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Pipe>& pipes) {
+
+    cout << "\n=== СОЗДАНИЕ СОЕДИНЕНИЯ ===" << endl;
+
+    // Проверяем, есть ли доступные КС
+    if (css.empty() || css.size() < 2) {
+        cout << "Для создания соединения необходимо как минимум 2 КС!" << endl;
+        return;
+    }
+
+    // Выбор КС входа
+    cout << "Доступные КС:" << endl;
+    for (const auto& pair : css) {
+        cout << "ID: " << pair.first << " - " << pair.second.getName() << endl;
+    }
+
+    cout << "Введите ID КС входа: ";
+    int csInId = GetNumber(1);
+    if (css.find(csInId) == css.end()) {
+        cout << "КС с ID " << csInId << " не существует!" << endl;
+        return;
+    }
+
+    // Выбор КС выхода
+    cout << "Введите ID КС выхода: ";
+    int csOutId = GetNumber(1);
+    if (css.find(csOutId) == css.end()) {
+        cout << "КС с ID " << csOutId << " не существует!" << endl;
+        return;
+    }
+
+    // Проверка на петлю (соединение КС с самой собой)
+    if (csInId == csOutId) {
+        cout << "Ошибка: Нельзя создавать петли! КС не может быть соединена сама с собой." << endl;
+        return;
+    }
+
+    // Проверка на существующее соединение между этими КС
+    if (ConnectionExists(connections, csInId, csOutId)) {
+        cout << "Ошибка: Соединение между КС " << csInId << " и КС " << csOutId << " уже существует!" << endl;
+        cout << "Между двумя КС может быть только одно соединение." << endl;
+        return;
+    }
+
+    // Выбор диаметра трубы с помощью новой функции
+    int diameter = GetPipeDiameter();
+
+    // Поиск свободной трубы подходящего диаметра
+    int selectedPipeId = -1;
+
+    // Ищем свободную трубу
+    for (const auto& pair : pipes) {
+        const Pipe& pipe = pair.second;
+        if (pipe.getDiameter() == diameter && !pipe.isConnected() && !pipe.isInRepair()) {
+            selectedPipeId = pipe.getId();
+            break;
+        }
+    }
+
+    if (selectedPipeId != -1) {
+        cout << "Найдена свободная труба подходящего диаметра:" << endl;
+        auto pipeIt = pipes.find(selectedPipeId);
+        if (pipeIt != pipes.end()) {
+            cout << "ID: " << selectedPipeId << " - " << pipeIt->second.getName()
+                << " (длина: " << pipeIt->second.getLength() << ")" << endl;
+        }
+
+        cout << "Использовать существующую трубу? (1 - да, 0 - создать новую): ";
+        int useExisting = GetNumber(0, 1);
+
+        if (useExisting != 1) {
+            selectedPipeId = -1;
+        }
+    }
+    else {
+        // Если не найдено подходящих труб, предлагаем создать новую
+        cout << "Свободных труб диаметром " << diameter << " мм не найдено." << endl;
+        cout << "Создать новую трубу? (1 - да, 0 - нет): ";
+        int createNew = GetNumber(0, 1);
+
+        if (createNew != 1) {
+            cout << "Создание соединения отменено." << endl;
+            return;
+        }
+    }
+
+    // Если не выбрана существующая труба, создаем новую
+    if (selectedPipeId == -1) {
+        cout << "Создание новой трубы..." << endl;
+
+        // Создаем новую трубу через конструктор и устанавливаем параметры
+        Pipe newPipe;
+
+        // Устанавливаем параметры через отдельные запросы
+        cout << "ID новой трубы: " << newPipe.getId() << endl;
+        cout << "Введите название трубы:" << endl;
+        string name = GetName();
+
+        cout << "Введите длину трубы:" << endl;
+        double length = GetNumber(0.01);
+
+        cout << "Труба в ремонте? (1 - да, 0 - нет):" << endl;
+        bool inRepair = GetNumber(0, 1);
+
+        // Создаем трубу с нужными параметрами через конструктор
+        Pipe customPipe(newPipe.getId(), name, length, diameter, inRepair);
+        customPipe.setConnectionId(-1); // Гарантируем, что не соединена
+
+        selectedPipeId = customPipe.getId();
+        pipes.insert({ selectedPipeId, customPipe });
+        cout << "Новая труба создана с ID: " << selectedPipeId << " (диаметр: " << diameter << " мм)" << endl;
+    }
+
+    // Повторная проверка трубы перед созданием соединения
+    auto pipeIt = pipes.find(selectedPipeId);
+    if (pipeIt == pipes.end()) {
+        cout << "Ошибка: труба не найдена!" << endl;
+        return;
+    }
+
+    // Проверяем, что диаметр трубы соответствует требуемому
+    if (pipeIt->second.getDiameter() != diameter) {
+        cout << "Ошибка: диаметр трубы (" << pipeIt->second.getDiameter()
+            << " мм) не соответствует требуемому (" << diameter << " мм)!" << endl;
+        return;
+    }
+
+    // Проверяем, не участвует ли труба уже в соединении
+    if (pipeIt->second.isConnected()) {
+        cout << "Ошибка: труба уже участвует в соединении!" << endl;
+        return;
+    }
+
+    // Проверяем, не в ремонте ли труба
+    if (pipeIt->second.isInRepair()) {
+        cout << "Труба в ремонте и не может быть использована!" << endl;
+        return;
+    }
+
+    // Создаем соединение
+    Connection newConn;
+    newConn = Connection(newConn.getId(), csInId, csOutId, selectedPipeId);
+
+    // Обновляем связи
+    connections.insert({ newConn.getId(), newConn });
+
+    // Обновляем трубу
+    pipeIt->second.setConnectionId(newConn.getId());
+
+    // Обновляем КС
+    css[csInId].addConnection(newConn.getId());
+    css[csOutId].addConnection(newConn.getId());
+
+    cout << "Соединение успешно создано! ID соединения: " << newConn.getId() << endl;
+    cout << "КС входа: " << csInId << ", КС выхода: " << csOutId
+        << ", Труба: " << selectedPipeId << " (диаметр: " << diameter << " мм)" << endl;
+}
+
+// Функция для удаления соединения
+void DeleteConnection(unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Pipe>& pipes,
+    int connId) {
+
+    auto connIt = connections.find(connId);
+    if (connIt == connections.end()) {
+        cout << "Соединение с ID " << connId << " не существует!" << endl;
+        return;
+    }
+
+    Connection& conn = connIt->second;
+
+    cout << "Вы уверены, что хотите удалить соединение ID " << connId << "? (1 - да, 0 - нет): ";
+    int confirm = GetNumber(0, 1);
+    if (confirm != 1) {
+        return;
+    }
+
+    // Освобождаем трубу
+    auto pipeIt = pipes.find(conn.getPipeId());
+    if (pipeIt != pipes.end()) {
+        pipeIt->second.disconnect();
+    }
+
+    // Удаляем соединения из КС
+    auto csInIt = css.find(conn.getCsInId());
+    if (csInIt != css.end()) {
+        csInIt->second.removeConnection(connId);
+    }
+
+    auto csOutIt = css.find(conn.getCsOutId());
+    if (csOutIt != css.end()) {
+        csOutIt->second.removeConnection(connId);
+    }
+
+    // Удаляем соединение
+    connections.erase(connIt);
+    cout << "Соединение удалено!" << endl;
+}
+
+// Функция для удаления всех соединений, связанных с КС
+void DeleteConnectionsByCS(unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Pipe>& pipes,
+    int csId) {
+
+    vector<int> connectionsToDelete;
+
+    // Находим все соединения, связанные с этой КС
+    for (const auto& pair : connections) {
+        const Connection& conn = pair.second;
+        if (conn.getCsInId() == csId || conn.getCsOutId() == csId) {
+            connectionsToDelete.push_back(conn.getId());
+        }
+    }
+
+    // Удаляем найденные соединения
+    for (int connId : connectionsToDelete) {
+        DeleteConnection(connections, css, pipes, connId);
+    }
+}
+
+// Функция для удаления всех соединений, связанных с трубой
+void DeleteConnectionsByPipe(unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Pipe>& pipes,
+    int pipeId) {
+
+    vector<int> connectionsToDelete;
+
+    // Находим все соединения, связанные с этой трубой
+    for (const auto& pair : connections) {
+        const Connection& conn = pair.second;
+        if (conn.getPipeId() == pipeId) {
+            connectionsToDelete.push_back(conn.getId());
+        }
+    }
+
+    // Удаляем найденные соединения
+    for (int connId : connectionsToDelete) {
+        DeleteConnection(connections, css, pipes, connId);
+    }
+}
+
+// Функция для отображения всех соединений
+void ShowAllConnections(const unordered_map<int, Connection>& connections,
+    const unordered_map<int, CS>& css,
+    const unordered_map<int, Pipe>& pipes) {
+
+    cout << "\n=== ВСЕ СОЕДИНЕНИЯ ===" << endl;
+
+    if (connections.empty()) {
+        cout << "Нет созданных соединений." << endl;
+        return;
+    }
+
+    for (const auto& pair : connections) {
+        const Connection& conn = pair.second;
+        cout << conn;
+
+        // Дополнительная информация о связанных объектах
+        auto csInIt = css.find(conn.getCsInId());
+        auto csOutIt = css.find(conn.getCsOutId());
+        auto pipeIt = pipes.find(conn.getPipeId());
+
+        if (csInIt != css.end()) {
+            cout << "  КС входа: " << csInIt->second.getName() << " (ID: " << conn.getCsInId() << ")" << endl;
+        }
+        if (csOutIt != css.end()) {
+            cout << "  КС выхода: " << csOutIt->second.getName() << " (ID: " << conn.getCsOutId() << ")" << endl;
+        }
+        if (pipeIt != pipes.end()) {
+            cout << "  Труба: " << pipeIt->second.getName() << " (ID: " << conn.getPipeId()
+                << ", диаметр: " << pipeIt->second.getDiameter() << ")" << endl;
+        }
+        cout << endl;
+    }
+
+    cout << "Всего соединений: " << connections.size() << endl;
+}
+
+// Функция для удаления КС с учетом соединений
+void DeleteCSWithConnections(unordered_map<int, CS>& css,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, Pipe>& pipes,
+    int csId) {
+
+    auto it = css.find(csId);
+    if (it == css.end()) {
+        cout << "КС с ID " << csId << " не существует!" << endl;
+        return;
+    }
+
+    const CS& cs = it->second;
+
+    if (cs.isConnected()) {
+        cout << "Предупреждение! КС участвует в " << cs.getConnectionIds().size()
+            << " соединениях. Удаление приведет к разрыву всех соединений." << endl;
+
+        cout << "Продолжить удаление? (1 - да, 0 - нет): ";
+        int confirm = GetNumber(0, 1);
+        if (confirm != 1) {
+            cout << "Удаление отменено." << endl;
+            return;
+        }
+
+        // Удаляем все соединения, связанные с этой КС
+        DeleteConnectionsByCS(connections, css, pipes, csId);
+    }
+
+    cout << "Вы уверены, что хотите удалить КС '" << cs.getName() << "'? (1 - да, 0 - нет): ";
+    int finalConfirm = GetNumber(0, 1);
+    if (finalConfirm == 1) {
+        css.erase(it);
+        cout << "КС удалена!" << endl;
+    }
+}
+
+// Функция для удаления труб с учетом соединений
+void DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
+    const vector<int>& pipeIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css) {
+    if (pipeIds.empty()) return;
+
+    // Проверяем, есть ли соединенные трубы
+    vector<int> connectedPipes;
+    for (int id : pipeIds) {
+        auto it = pipes.find(id);
+        if (it != pipes.end() && it->second.isConnected()) {
+            connectedPipes.push_back(id);
+        }
+    }
+
+    if (!connectedPipes.empty()) {
+        cout << "Предупреждение! Следующие трубы участвуют в соединениях: ";
+        for (int id : connectedPipes) cout << id << " ";
+        cout << "\nУдаление приведет к разрыву соединений. Продолжить? (1 - да, 0 - нет): ";
+        int confirm = GetNumber(0, 1);
+        if (confirm != 1) {
+            cout << "Удаление отменено." << endl;
+            return;
+        }
+
+        // Удаляем соединения, связанные с этими трубами
+        for (int pipeId : connectedPipes) {
+            DeleteConnectionsByPipe(connections, css, pipes, pipeId);
+        }
+    }
+
+    cout << "Вы уверены, что хотите удалить выбранные трубы? (1 - да, 0 - нет): ";
+    int confirm = GetNumber(0, 1);
+
+    if (confirm == 1) {
+        int deletedCount = 0;
+        for (int id : pipeIds) {
+            auto it = pipes.find(id);
+            if (it != pipes.end()) {
+                pipes.erase(it);
+                deletedCount++;
+            }
+        }
+        cout << "Удалено труб: " << deletedCount << endl;
+    }
+}
+
+// Функция редактирования КС с учетом соединений
+void EditFoundCSWithConnections(unordered_map<int, CS>& css,
+    const vector<int>& foundIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, Pipe>& pipes) {
+
+    if (foundIds.empty()) {
+        cout << "Нет КС для редактирования!" << endl;
+        return;
+    }
+
+    // Показываем найденные КС
+    cout << "\n=== НАЙДЕННЫЕ КС ===" << endl;
+    for (int id : foundIds) {
+        auto it = css.find(id);
+        if (it != css.end()) {
+            cout << it->second;
+        }
+    }
+
+    // Выбор конкретной КС для редактирования
+    cout << "\nВведите ID КС для редактирования: ";
+    int editId = GetNumber(1);
+
+    // Проверяем, что ID есть в найденных
+    if (find(foundIds.begin(), foundIds.end(), editId) == foundIds.end()) {
+        cout << "КС с ID " << editId << " не найдена в результатах поиска!" << endl;
+        return;
+    }
+
+    // Меню действий для выбранной КС
+    int choice;
+    do {
+        auto it = css.find(editId);
+        if (it == css.end()) {
+            cout << "КС с ID " << editId << " не существует!" << endl;
+            return;
+        }
+
+        CS& cs = it->second;
+
+        cout << "\n=== РЕДАКТИРОВАНИЕ КС ===" << endl;
+        cout << cs;
+        cout << "\nВыберите действие:" << endl;
+        cout << "1. Изменить количество рабочих цехов" << endl;
+        cout << "2. Удалить КС" << endl;
+        cout << "3. Вернуться в главное меню" << endl;
+        cout << "Введите выбор: ";
+
+        choice = GetNumber(1, 3);
+
+        switch (choice) {
+        case 1:
+            ChangeCSInWork(css, editId);
+            break;
+        case 2:
+            DeleteCSWithConnections(css, connections, pipes, editId);
+            // После удаления выходим из меню
+            return;
+        case 3:
+            cout << "Возврат в главное меню..." << endl;
+            break;
+        }
+    } while (choice != 3);
+}
+
+// Функция обработки действий с трубами с учетом соединений
+void ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
+    const vector<int>& selectedIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css) {
+    if (selectedIds.empty()) {
+        cout << "Не выбрано ни одной трубы!" << endl;
+        return;
+    }
+
+    cout << "\nВыбрано труб: " << selectedIds.size() << endl;
+    cout << "Выберите действие:" << endl;
+    cout << "1. Изменить статус ремонта" << endl;
+    cout << "2. Удалить выбранные трубы" << endl;
+    cout << "3. Отмена" << endl;
+    cout << "Введите выбор: ";
+
+    int action = GetNumber(1, 3);
+
+    switch (action) {
+    case 1:
+        ChangePipeRepairStatus(pipes, selectedIds);
+        break;
+    case 2:
+        DeletePipesWithConnections(pipes, selectedIds, connections, css);
+        break;
+    case 3:
+        cout << "Отмена действия..." << endl;
+        break;
+    }
+}
+
+void SaveAllObjects(const unordered_map<int, Pipe>& pipes,
+    const unordered_map<int, CS>& css,
+    const unordered_map<int, Connection>& connections) {
     string filename;
 
     cout << "Введите имя файла для сохранения (без расширения): ";
@@ -84,11 +597,20 @@ void SaveAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<i
         file << pair.second;
     }
 
+    // Затем количество соединений
+    file << connections.size() << endl;
+    // Затем все соединения
+    for (const auto& pair : connections) {
+        file << pair.second;
+    }
+
     file.close();
     cout << "Все объекты успешно сохранены в файл: " << filename + ".txt" << endl;
 }
 
-void LoadAllObjects(unordered_map<int, Pipe>& pipes, unordered_map<int, CS>& css) {
+void LoadAllObjects(unordered_map<int, Pipe>& pipes,
+    unordered_map<int, CS>& css,
+    unordered_map<int, Connection>& connections) {
     string filename;
 
     cout << "Введите имя файла для загрузки (без расширения): ";
@@ -136,8 +658,27 @@ void LoadAllObjects(unordered_map<int, Pipe>& pipes, unordered_map<int, CS>& css
         tempCSS.insert({ cs.getId(), cs });
     }
 
+    // Читаем количество соединений
+    int connCount;
+    if (!(file >> connCount) || connCount < 0) {
+        cout << "Файл поврежден! Ошибка чтения количества соединений." << endl;
+        return;
+    }
+
+    unordered_map<int, Connection> tempConnections;
+    for (int i = 0; i < connCount; i++) {
+        Connection conn;
+        if (!(file >> conn)) {
+            cout << "Ошибка чтения данных соединения!" << endl;
+            return;
+        }
+        Connection::updateNextId(conn.getId() + 1);
+        tempConnections.insert({ conn.getId(), conn });
+    }
+
     pipes = tempPipes;
     css = tempCSS;
+    connections = tempConnections;
     file.close();
     cout << "Все объекты успешно загружены из файла: " << filename + ".txt" << endl;
 }
