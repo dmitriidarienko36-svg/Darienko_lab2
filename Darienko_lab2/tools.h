@@ -7,6 +7,10 @@
 #include "CS.h"
 #include "Connection.h"
 
+#include <vector>
+#include <queue>
+#include <algorithm>
+
 using namespace std;
 
 // Функция логирования
@@ -90,3 +94,17 @@ bool ConnectionExists(const unordered_map<int, Connection>& connections, int cs1
 // Вспомогательные функции
 bool IsValidDiameter(int diameter);
 void WaitForAnyKey();
+
+// Функции для топологической сортировки
+void TopologicalSort(const unordered_map<int, CS>& css,
+    const unordered_map<int, Connection>& connections);
+vector<int> KahnTopologicalSort(const vector<vector<int>>& graph,
+    const vector<int>& inDegree,
+    const unordered_map<int, int>& csIdToIndex,
+    const unordered_map<int, int>& indexToCsId);
+void BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
+    const unordered_map<int, Connection>& connections,
+    vector<vector<int>>& graph,
+    vector<int>& inDegree,
+    unordered_map<int, int>& csIdToIndex,
+    unordered_map<int, int>& indexToCsId);

@@ -20,9 +20,10 @@ void menu() {
     cout << "6. Создать соединение" << endl;
     cout << "7. Просмотр всех соединений" << endl;
     cout << "8. Удалить соединение" << endl;
-    cout << "9. Сохранить все" << endl;
-    cout << "10. Загрузить все" << endl;
-    cout << "11. Выход" << endl;
+    cout << "9. Топологическая сортировка" << endl;
+    cout << "10. Сохранить все" << endl;
+    cout << "11. Загрузить все" << endl;
+    cout << "12. Выход" << endl;
     cout << "Ваш выбор: ";
 }
 
@@ -38,7 +39,7 @@ int main() {
 
     while (true) {
         menu();
-        option = GetNumber(1, 11);
+        option = GetNumber(1, 12);
 
         switch (option) {
         case 1:
@@ -77,12 +78,15 @@ int main() {
             break;
         }
         case 9:
-            SaveAllObjects(pipes, css, connections);
+            TopologicalSort(css, connections);
             break;
         case 10:
-            LoadAllObjects(pipes, css, connections);
+            SaveAllObjects(pipes, css, connections);
             break;
         case 11:
+            LoadAllObjects(pipes, css, connections);
+            break;
+        case 12:
             cout << "Выход из программы..." << endl;
             return 0;
         }

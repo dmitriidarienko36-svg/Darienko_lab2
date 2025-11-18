@@ -1,6 +1,7 @@
 #include "tools.h"
 #include <iostream>
 #include <algorithm>
+#include <queue>
 using namespace std;
 
 // Функция логирования - перезаписывает файл при каждом запуске
@@ -681,4 +682,148 @@ void LoadAllObjects(unordered_map<int, Pipe>& pipes,
     connections = tempConnections;
     file.close();
     cout << "Все объекты успешно загружены из файла: " << filename + ".txt" << endl;
+}
+
+// Функция для построения матрицы смежности и вычисления полустепеней захода
+void BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
+    const unordered_map<int, Connection>& connections,
+    vector<vector<int>>& graph,
+    vector<int>& inDegree,
+    unordered_map<int, int>& csIdToIndex,
+    unordered_map<int, int>& indexToCsId) {
+
+    // Шаг 1: Создаем mapping между ID КС и индексами от 0 до n-1
+    int index = 0;
+    for (const auto& pair : css) {
+        int csId = pair.first;
+        csIdToIndex[csId] = index;
+        indexToCsId[index] = csId;
+        index++;
+    }
+
+    int n = css.size();
+
+    // Инициализируем матрицу смежности и вектор полустепеней захода
+    graph.assign(n, vector<int>());
+    inDegree.assign(n, 0);
+
+    // Шаг 2: Заполняем матрицу смежности на основе соединений
+    for (const auto& pair : connections) {
+        const Connection& conn = pair.second;
+        int fromIndex = csIdToIndex[conn.getCsInId()];
+        int toIndex = csIdToIndex[conn.getCsOutId()];
+
+        // Добавляем ребро в граф
+        graph[fromIndex].push_back(toIndex);
+
+        // Увеличиваем полустепень захода для конечной вершины
+        inDegree[toIndex]++;
+    }
+}
+
+// Алгоритм Кана для топологической сортировки
+vector<int> KahnTopologicalSort(const vector<vector<int>>& graph,
+    const vector<int>& inDegree,
+    const unordered_map<int, int>& csIdToIndex,
+    const unordered_map<int, int>& indexToCsId) {
+
+    int n = graph.size();
+    vector<int> result;
+    vector<int> tempInDegree = inDegree; // Рабочая копия
+
+    // Очередь вершин с нулевой полустепенью захода
+    queue<int> zeroInDegree;
+
+    // Находим все вершины с нулевой полустепенью захода
+    for (int i = 0; i < n; i++) {
+        if (tempInDegree[i] == 0) {
+            zeroInDegree.push(i);
+        }
+    }
+
+    // Основной цикл алгоритма
+    while (!zeroInDegree.empty()) {
+        int current = zeroInDegree.front();
+        zeroInDegree.pop();
+        result.push_back(current);
+
+        // Уменьшаем полустепени захода для всех соседей
+        for (int neighbor : graph[current]) {
+            tempInDegree[neighbor]--;
+            if (tempInDegree[neighbor] == 0) {
+                zeroInDegree.push(neighbor);
+            }
+        }
+    }
+
+    // Проверяем, есть ли циклы в графе
+    if (result.size() != n) {
+        // Если не все вершины попали в результат, значит есть цикл
+        cout << "Обнаружен цикл в графе! Топологическая сортировка невозможна." << endl;
+        return {};
+    }
+
+    return result;
+}
+
+// Основная функция топологической сортировки
+void TopologicalSort(const unordered_map<int, CS>& css,
+    const unordered_map<int, Connection>& connections) {
+
+    cout << "\n=== ТОПОЛОГИЧЕСКАЯ СОРТИРОВКА ===" << endl;
+
+    // Проверяем, есть ли КС и соединения
+    if (css.empty()) {
+        cout << "Нет компрессорных станций для сортировки!" << endl;
+        return;
+    }
+
+    if (connections.empty()) {
+        cout << "Нет соединений! Граф пустой." << endl;
+        return;
+    }
+
+    // Структуры для построения графа
+    vector<vector<int>> graph;
+    vector<int> inDegree;
+    unordered_map<int, int> csIdToIndex;  // ID КС -> индекс (0..n-1)
+    unordered_map<int, int> indexToCsId;  // индекс -> ID КС
+
+    // Строим матрицу смежности
+    BuildAdjacencyMatrix(css, connections, graph, inDegree, csIdToIndex, indexToCsId);
+
+    // Выполняем топологическую сортировку
+    vector<int> sortedIndices = KahnTopologicalSort(graph, inDegree, csIdToIndex, indexToCsId);
+
+    if (sortedIndices.empty()) {
+        cout << "Топологическая сортировка не выполнена из-за наличия циклов." << endl;
+        return;
+    }
+
+    // Выводим результат
+    cout << "\nРезультат топологической сортировки:" << endl;
+    cout << "=====================================" << endl;
+
+    for (size_t i = 0; i < sortedIndices.size(); i++) {
+        int csId = indexToCsId[sortedIndices[i]];
+        auto it = css.find(csId);
+        if (it != css.end()) {
+            cout << (i + 1) << ". КС ID " << csId << " - " << it->second.getName() << endl;
+        }
+    }
+
+    // Дополнительная информация о графе
+    cout << "\nИнформация о графе:" << endl;
+    cout << "Количество вершин (КС): " << css.size() << endl;
+    cout << "Количество рёбер (соединений): " << connections.size() << endl;
+
+    // Подсчитываем источники и стоки
+    int sources = 0, sinks = 0;
+    for (int i = 0; i < inDegree.size(); i++) {
+        if (inDegree[i] == 0) sources++;
+        if (graph[i].empty()) sinks++;
+    }
+
+    cout << "Источники (вершины без входящих рёбер): " << sources << endl;
+    cout << "Стоки (вершины без исходящих рёбер): " << sinks << endl;
 }
