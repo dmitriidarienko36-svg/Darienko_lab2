@@ -90,7 +90,20 @@ void ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css);
 bool ConnectionExists(const unordered_map<int, Connection>& connections, int cs1Id, int cs2Id);
+void EditFoundPipesWithConnections(unordered_map<int, Pipe>& pipes,
+    const vector<int>& foundIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css);
+void EditFoundPipes(unordered_map<int, Pipe>& pipes,
+    const vector<int>& foundIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css);
 
+void ProcessPipeSelectionWithConnections(unordered_map<int, Pipe>& pipes,
+    const vector<int>& foundIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css);
+vector<int> SelectPipeIds(const vector<int>& availableIds);
 // Вспомогательные функции
 bool IsValidDiameter(int diameter);
 void WaitForAnyKey();

@@ -54,7 +54,7 @@ int main() {
         case 4: {
             vector<int> foundPipeIds = SearchPipeMenu(pipes);
             if (!foundPipeIds.empty()) {
-                EditFoundPipes(pipes, foundPipeIds);
+                EditFoundPipes(pipes, foundPipeIds, connections, css);
             }
             break;
         }

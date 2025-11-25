@@ -45,11 +45,9 @@ public:
 // Функции для работы с контейнером труб
 void AddPipe(unordered_map<int, Pipe>& pipes);
 vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes);
-void EditFoundPipes(unordered_map<int, Pipe>& pipes, const vector<int>& foundIds);
-vector<int> SelectPipeIds(const vector<int>& availableIds);
+
 
 // Мелкие функции для конкретных действий
 vector<int> SearchPipesByName(const unordered_map<int, Pipe>& pipes);
 vector<int> SearchPipesByRepairStatus(const unordered_map<int, Pipe>& pipes);
 void ChangePipeRepairStatus(unordered_map<int, Pipe>& pipes, const vector<int>& pipeIds);
-void ProcessPipeSelection(unordered_map<int, Pipe>& pipes, const vector<int>& foundIds);

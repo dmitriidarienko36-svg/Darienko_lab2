@@ -429,6 +429,7 @@ void DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
     const vector<int>& pipeIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css) {
+
     if (pipeIds.empty()) return;
 
     // Проверяем, есть ли соединенные трубы
@@ -469,7 +470,71 @@ void DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
             }
         }
         cout << "Удалено труб: " << deletedCount << endl;
+
+        // Показываем обновленное состояние
+        cout << "\nОставшееся количество труб: " << pipes.size() << endl;
+        cout << "Оставшееся количество соединений: " << connections.size() << endl;
     }
+}
+
+vector<int> SelectPipeIds(const vector<int>& availableIds) {
+    vector<int> selectedIds;
+    cout << "\nДоступные ID труб: ";
+    for (int id : availableIds) cout << id << " ";
+    cout << endl;
+
+    cout << "Вводите ID труб по одному (0 - завершить выбор):" << endl;
+    while (true) {
+        cout << "Введите ID: ";
+        int id = GetNumber(0);
+        if (id == 0) break;
+
+        if (find(availableIds.begin(), availableIds.end(), id) == availableIds.end()) {
+            cout << "Труба с ID " << id << " не найдена!" << endl;
+            continue;
+        }
+
+        if (find(selectedIds.begin(), selectedIds.end(), id) != selectedIds.end()) {
+            cout << "Труба с ID " << id << " уже выбрана!" << endl;
+            continue;
+        }
+
+        selectedIds.push_back(id);
+        cout << "Труба " << id << " добавлена к выбору." << endl;
+    }
+
+    if (!selectedIds.empty()) {
+        cout << "\nВыбранные ID труб: ";
+        for (int id : selectedIds) cout << id << " ";
+        cout << endl << "Всего выбрано труб: " << selectedIds.size() << endl;
+    }
+    else {
+        cout << "Не выбрано ни одной трубы!" << endl;
+    }
+    return selectedIds;
+}
+
+// Функция редактирования труб с учетом соединений
+void EditFoundPipesWithConnections(unordered_map<int, Pipe>& pipes,
+    const vector<int>& foundIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css) {
+
+    if (foundIds.empty()) {
+        cout << "Нет труб для редактирования!" << endl;
+        return;
+    }
+
+    cout << "\n=== НАЙДЕННЫЕ ТРУБЫ ===" << endl;
+    for (int id : foundIds) {
+        auto it = pipes.find(id);
+        if (it != pipes.end()) {
+            cout << it->second;
+        }
+    }
+
+    // Используем улучшенную функцию обработки
+    ProcessPipeActionWithConnections(pipes, foundIds, connections, css);
 }
 
 // Функция редактирования КС с учетом соединений
@@ -568,6 +633,61 @@ void ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
         cout << "Отмена действия..." << endl;
         break;
     }
+}
+void ProcessPipeSelectionWithConnections(unordered_map<int, Pipe>& pipes,
+    const vector<int>& foundIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css) {
+
+    if (foundIds.empty()) return;
+
+    cout << "\nНайдено труб: " << foundIds.size() << endl;
+    cout << "Выберите способ редактирования:" << endl;
+    cout << "1. Редактировать все найденные трубы" << endl;
+    cout << "2. Выбрать конкретные трубы" << endl;
+    cout << "3. Вернуться в меню поиска" << endl;
+    cout << "Введите выбор: ";
+
+    int choice = GetNumber(1, 3);
+
+    vector<int> selectedIds;
+
+    switch (choice) {
+    case 1:
+        selectedIds = foundIds;
+        break;
+    case 2:
+        selectedIds = SelectPipeIds(foundIds);
+        break;
+    case 3:
+        cout << "Возврат в меню поиска..." << endl;
+        return;
+    }
+
+    if (!selectedIds.empty()) {
+        ProcessPipeActionWithConnections(pipes, selectedIds, connections, css);
+    }
+}
+
+void EditFoundPipes(unordered_map<int, Pipe>& pipes,
+    const vector<int>& foundIds,
+    unordered_map<int, Connection>& connections,
+    unordered_map<int, CS>& css) {
+
+    if (foundIds.empty()) {
+        cout << "Нет труб для редактирования!" << endl;
+        return;
+    }
+
+    cout << "\n=== НАЙДЕННЫЕ ТРУБЫ ===" << endl;
+    for (int id : foundIds) {
+        auto it = pipes.find(id);
+        if (it != pipes.end()) {
+            cout << it->second;
+        }
+    }
+
+    ProcessPipeSelectionWithConnections(pipes, foundIds, connections, css);
 }
 
 void SaveAllObjects(const unordered_map<int, Pipe>& pipes,
