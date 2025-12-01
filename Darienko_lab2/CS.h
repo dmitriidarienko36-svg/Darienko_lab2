@@ -51,9 +51,11 @@ public:
     friend istream& operator>>(istream& in, CS& cs);
     friend ofstream& operator<<(ofstream& out, const CS& cs);
     friend ifstream& operator>>(ifstream& in, CS& cs);
-    // Функции для работы с контейнером КС
-    void AddCS(unordered_map<int, CS>& css);
-    vector<int> SearchCSMenu(const unordered_map<int, CS>& css);
-    vector<int> SearchCSByName(const unordered_map<int, CS>& css);
-    vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css);
 };
+
+// Функции для работы с контейнером КС
+void AddCS(unordered_map<int, CS>& css);
+vector<int> SearchCSMenu(const unordered_map<int, CS>& css);
+vector<int> SearchCSByName(const unordered_map<int, CS>& css);
+vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css);
+void ChangeCSInWork(unordered_map<int, CS>& css, int csId);

@@ -16,6 +16,7 @@ public:
     Connection();
     Connection(int id, int csInId, int csOutId, int pipeId);
 
+    // Геттеры
     int getId() const { return id; }
     int getCsInId() const { return csInId; }
     int getCsOutId() const { return csOutId; }

@@ -10,7 +10,7 @@
 
 using namespace std;
 
-static void menu() {
+void menu() {
     cout << "\n=== ГЛАВНОЕ МЕНЮ ===" << endl;
     cout << "1. Добавить трубу" << endl;
     cout << "2. Добавить КС" << endl;
@@ -33,9 +33,6 @@ int main() {
     unordered_map<int, Pipe> pipes;
     unordered_map<int, CS> css;
     unordered_map<int, Connection> connections;
-    Pipe mainpipe;
-    CS maincs;
-    tools dekan;
     int option;
 
     cout << "Логирование активно. Все входные данные записываются в program_log.txt" << endl;
@@ -46,48 +43,48 @@ int main() {
 
         switch (option) {
         case 1:
-            mainpipe.AddPipe(pipes);
+            AddPipe(pipes);
             break;
         case 2:
-            maincs.AddCS(css);
+            AddCS(css);
             break;
         case 3:
-            dekan.ShowAllObjects(pipes, css);
+            ShowAllObjects(pipes, css);
             break;
         case 4: {
-            vector<int> foundPipeIds = mainpipe.SearchPipeMenu(pipes);
+            vector<int> foundPipeIds = SearchPipeMenu(pipes);
             if (!foundPipeIds.empty()) {
-                dekan.EditFoundPipes(pipes, foundPipeIds, connections, css);
+                EditFoundPipes(pipes, foundPipeIds, connections, css);
             }
             break;
         }
         case 5: {
-            vector<int> foundCSIds = maincs.SearchCSMenu(css);
+            vector<int> foundCSIds = SearchCSMenu(css);
             if (!foundCSIds.empty()) {
-                dekan.EditFoundCSWithConnections(css, foundCSIds, connections, pipes);
+                EditFoundCSWithConnections(css, foundCSIds, connections, pipes);
             }
             break;
         }
         case 6:
-            dekan.CreateConnection(connections, css, pipes);
+            CreateConnection(connections, css, pipes);
             break;
         case 7:
-            dekan.ShowAllConnections(connections, css, pipes);
+            ShowAllConnections(connections, css, pipes);
             break;
         case 8: {
             cout << "Введите ID соединения для удаления: ";
             int connId = GetNumber(1);
-            dekan.DeleteConnection(connections, css, pipes, connId);
+            DeleteConnection(connections, css, pipes, connId);
             break;
         }
         case 9:
-            dekan.TopologicalSort(css, connections);
+            TopologicalSort(css, connections);
             break;
         case 10:
-            dekan.SaveAllObjects(pipes, css, connections);
+            SaveAllObjects(pipes, css, connections);
             break;
         case 11:
-            dekan.LoadAllObjects(pipes, css, connections);
+            LoadAllObjects(pipes, css, connections);
             break;
         case 12:
             cout << "Выход из программы..." << endl;
