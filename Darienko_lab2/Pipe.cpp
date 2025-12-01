@@ -60,14 +60,14 @@ ifstream& operator>>(ifstream& in, Pipe& pipe) {
     return in;
 }
 
-void AddPipe(unordered_map<int, Pipe>& pipes) {
+void Pipe::AddPipe(unordered_map<int, Pipe>& pipes) {
     Pipe newPipe;
     cin >> newPipe;
     pipes.insert({ newPipe.getId(), newPipe });
     cout << "Труба успешно добавлена!" << endl;
 }
 
-vector<int> SearchPipesByName(const unordered_map<int, Pipe>& pipes) {
+vector<int> Pipe::SearchPipesByName(const unordered_map<int, Pipe>& pipes) {
     vector<int> foundIds;
     cout << "Введите название трубы для поиска: ";
     string searchName = GetName();
@@ -86,7 +86,7 @@ vector<int> SearchPipesByName(const unordered_map<int, Pipe>& pipes) {
     return foundIds;
 }
 
-vector<int> SearchPipesByRepairStatus(const unordered_map<int, Pipe>& pipes) {
+vector<int> Pipe::SearchPipesByRepairStatus(const unordered_map<int, Pipe>& pipes) {
     vector<int> foundIds;
     cout << "Искать трубы в ремонте? (1 - да, 0 - нет): ";
     bool searchInRepair = GetNumber(0, 1);
@@ -100,7 +100,7 @@ vector<int> SearchPipesByRepairStatus(const unordered_map<int, Pipe>& pipes) {
     return foundIds;
 }
 
-vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes) {
+vector<int> Pipe::SearchPipeMenu(const unordered_map<int, Pipe>& pipes) {
     if (pipes.empty()) {
         cout << "Нет доступных труб для поиска!" << endl;
         return {};
@@ -158,19 +158,3 @@ vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes) {
 
 
 
-void ChangePipeRepairStatus(unordered_map<int, Pipe>& pipes, const vector<int>& pipeIds) {
-    if (pipeIds.empty()) return;
-
-    cout << "Установить статус 'в ремонте'? (1 - да, 0 - нет): ";
-    bool newStatus = GetNumber(0, 1);
-
-    int changedCount = 0;
-    for (int id : pipeIds) {
-        auto it = pipes.find(id);
-        if (it != pipes.end()) {
-            it->second.setRepairStatus(newStatus);
-            changedCount++;
-        }
-    }
-    cout << "Статус ремонта изменен для " << changedCount << " труб." << endl;
-}

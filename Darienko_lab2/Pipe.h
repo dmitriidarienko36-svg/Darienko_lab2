@@ -40,14 +40,14 @@ public:
     friend istream& operator>>(istream& in, Pipe& pipe);
     friend ofstream& operator<<(ofstream& out, const Pipe& pipe);
     friend ifstream& operator>>(ifstream& in, Pipe& pipe);
+    // Функции для работы с контейнером труб
+    void AddPipe(unordered_map<int, Pipe>& pipes);
+    vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes);
+
+
+    // Мелкие функции для конкретных действий
+    vector<int> SearchPipesByName(const unordered_map<int, Pipe>& pipes);
+    vector<int> SearchPipesByRepairStatus(const unordered_map<int, Pipe>& pipes);
 };
 
-// Функции для работы с контейнером труб
-void AddPipe(unordered_map<int, Pipe>& pipes);
-vector<int> SearchPipeMenu(const unordered_map<int, Pipe>& pipes);
 
-
-// Мелкие функции для конкретных действий
-vector<int> SearchPipesByName(const unordered_map<int, Pipe>& pipes);
-vector<int> SearchPipesByRepairStatus(const unordered_map<int, Pipe>& pipes);
-void ChangePipeRepairStatus(unordered_map<int, Pipe>& pipes, const vector<int>& pipeIds);

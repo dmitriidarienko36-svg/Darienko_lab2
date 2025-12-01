@@ -4,62 +4,8 @@
 #include <queue>
 using namespace std;
 
-// Функция логирования - перезаписывает файл при каждом запуске
-void LogInput(const string& input) {
-    static ofstream logFile("program_log.txt", ios::out);
-    if (logFile.is_open()) {
-        logFile << input << endl;
-    }
-}
 
-string GetName() {
-    string name;
-    while (true) {
-        getline(cin, name);
-        if (!name.empty()) {
-            LogInput(name);
-            return name;
-        }
-        else {
-            cout << "Неверный ввод. Пожалуйста, введите непустое название: ";
-        }
-    }
-}
-
-// Функция для получения диаметра трубы с проверкой допустимых значений
-int GetPipeDiameter() {
-    while (true) {
-        cout << "Выберите диаметр трубы:" << endl;
-        cout << "1. 500 мм" << endl;
-        cout << "2. 700 мм" << endl;
-        cout << "3. 1000 мм" << endl;
-        cout << "4. 1400 мм" << endl;
-        cout << "Введите номер варианта (1-4): ";
-
-        int choice = GetNumber(1, 4);
-
-        switch (choice) {
-        case 1:
-            return 500;
-        case 2:
-            return 700;
-        case 3:
-            return 1000;
-        case 4:
-            return 1400;
-        default:
-            cout << "Неверный выбор! Пожалуйста, выберите вариант от 1 до 4." << endl;
-        }
-    }
-}
-
-void WaitForAnyKey() {
-    cout << "Нажмите Enter для продолжения..." << endl;
-    cin.ignore();
-    cin.get();
-}
-
-void ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css) {
+void tools::ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css) {
     cout << "\n=== ВСЕ ОБЪЕКТЫ ===" << endl;
 
     if (pipes.empty()) {
@@ -85,13 +31,8 @@ void ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<i
     }
 }
 
-// Функция для проверки допустимого диаметра
-bool IsValidDiameter(int diameter) {
-    return diameter == 500 || diameter == 700 || diameter == 1000 || diameter == 1400;
-}
-
 // Функция для проверки существования соединения между двумя КС
-bool ConnectionExists(const unordered_map<int, Connection>& connections, int cs1Id, int cs2Id) {
+bool tools::ConnectionExists(const unordered_map<int, Connection>& connections, int cs1Id, int cs2Id) {
     for (const auto& pair : connections) {
         const Connection& conn = pair.second;
         // Проверяем в обоих направлениях (cs1->cs2 и cs2->cs1)
@@ -104,7 +45,7 @@ bool ConnectionExists(const unordered_map<int, Connection>& connections, int cs1
 }
 
 // Функция для создания соединения с проверками
-void CreateConnection(unordered_map<int, Connection>& connections,
+void tools::CreateConnection(unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css,
     unordered_map<int, Pipe>& pipes) {
 
@@ -265,7 +206,7 @@ void CreateConnection(unordered_map<int, Connection>& connections,
 }
 
 // Функция для удаления соединения
-void DeleteConnection(unordered_map<int, Connection>& connections,
+void tools::DeleteConnection(unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css,
     unordered_map<int, Pipe>& pipes,
     int connId) {
@@ -307,7 +248,7 @@ void DeleteConnection(unordered_map<int, Connection>& connections,
 }
 
 // Функция для удаления всех соединений, связанных с КС
-void DeleteConnectionsByCS(unordered_map<int, Connection>& connections,
+void tools::DeleteConnectionsByCS(unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css,
     unordered_map<int, Pipe>& pipes,
     int csId) {
@@ -329,7 +270,7 @@ void DeleteConnectionsByCS(unordered_map<int, Connection>& connections,
 }
 
 // Функция для удаления всех соединений, связанных с трубой
-void DeleteConnectionsByPipe(unordered_map<int, Connection>& connections,
+void tools::DeleteConnectionsByPipe(unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css,
     unordered_map<int, Pipe>& pipes,
     int pipeId) {
@@ -351,7 +292,7 @@ void DeleteConnectionsByPipe(unordered_map<int, Connection>& connections,
 }
 
 // Функция для отображения всех соединений
-void ShowAllConnections(const unordered_map<int, Connection>& connections,
+void tools::ShowAllConnections(const unordered_map<int, Connection>& connections,
     const unordered_map<int, CS>& css,
     const unordered_map<int, Pipe>& pipes) {
 
@@ -388,7 +329,7 @@ void ShowAllConnections(const unordered_map<int, Connection>& connections,
 }
 
 // Функция для удаления КС с учетом соединений
-void DeleteCSWithConnections(unordered_map<int, CS>& css,
+void tools::DeleteCSWithConnections(unordered_map<int, CS>& css,
     unordered_map<int, Connection>& connections,
     unordered_map<int, Pipe>& pipes,
     int csId) {
@@ -425,7 +366,7 @@ void DeleteCSWithConnections(unordered_map<int, CS>& css,
 }
 
 // Функция для удаления труб с учетом соединений
-void DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
+void tools::DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
     const vector<int>& pipeIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css) {
@@ -477,7 +418,7 @@ void DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
     }
 }
 
-vector<int> SelectPipeIds(const vector<int>& availableIds) {
+vector<int> tools::SelectPipeIds(const vector<int>& availableIds) {
     vector<int> selectedIds;
     cout << "\nДоступные ID труб: ";
     for (int id : availableIds) cout << id << " ";
@@ -515,7 +456,7 @@ vector<int> SelectPipeIds(const vector<int>& availableIds) {
 }
 
 // Функция редактирования труб с учетом соединений
-void EditFoundPipesWithConnections(unordered_map<int, Pipe>& pipes,
+void tools::EditFoundPipesWithConnections(unordered_map<int, Pipe>& pipes,
     const vector<int>& foundIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css) {
@@ -536,9 +477,24 @@ void EditFoundPipesWithConnections(unordered_map<int, Pipe>& pipes,
     // Используем улучшенную функцию обработки
     ProcessPipeActionWithConnections(pipes, foundIds, connections, css);
 }
+void tools::ChangeCSInWork(unordered_map<int, CS>& css, int csId) {
+    auto it = css.find(csId);
+    if (it == css.end()) {
+        cout << "КС с ID " << csId << " не существует!" << endl;
+        return;
+    }
+
+    CS& cs = it->second;
+    cout << "Текущее количество рабочих цехов: " << cs.getInwork() << endl;
+    cout << "Максимально возможное: " << cs.getCount() << endl;
+    cout << "Введите новое количество рабочих цехов: ";
+    int newInwork = GetNumber(0, cs.getCount());
+    cs.setInwork(newInwork);
+    cout << "Количество рабочих цехов обновлено!" << endl;
+}
 
 // Функция редактирования КС с учетом соединений
-void EditFoundCSWithConnections(unordered_map<int, CS>& css,
+void tools::EditFoundCSWithConnections(unordered_map<int, CS>& css,
     const vector<int>& foundIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, Pipe>& pipes) {
@@ -603,8 +559,25 @@ void EditFoundCSWithConnections(unordered_map<int, CS>& css,
     } while (choice != 3);
 }
 
+void tools::ChangePipeRepairStatus(unordered_map<int, Pipe>& pipes, const vector<int>& pipeIds) {
+    if (pipeIds.empty()) return;
+
+    cout << "Установить статус 'в ремонте'? (1 - да, 0 - нет): ";
+    bool newStatus = GetNumber(0, 1);
+
+    int changedCount = 0;
+    for (int id : pipeIds) {
+        auto it = pipes.find(id);
+        if (it != pipes.end()) {
+            it->second.setRepairStatus(newStatus);
+            changedCount++;
+        }
+    }
+    cout << "Статус ремонта изменен для " << changedCount << " труб." << endl;
+}
+
 // Функция обработки действий с трубами с учетом соединений
-void ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
+void tools::ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
     const vector<int>& selectedIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css) {
@@ -634,7 +607,7 @@ void ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
         break;
     }
 }
-void ProcessPipeSelectionWithConnections(unordered_map<int, Pipe>& pipes,
+void tools::ProcessPipeSelectionWithConnections(unordered_map<int, Pipe>& pipes,
     const vector<int>& foundIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css) {
@@ -669,7 +642,7 @@ void ProcessPipeSelectionWithConnections(unordered_map<int, Pipe>& pipes,
     }
 }
 
-void EditFoundPipes(unordered_map<int, Pipe>& pipes,
+void tools::EditFoundPipes(unordered_map<int, Pipe>& pipes,
     const vector<int>& foundIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css) {
@@ -690,7 +663,7 @@ void EditFoundPipes(unordered_map<int, Pipe>& pipes,
     ProcessPipeSelectionWithConnections(pipes, foundIds, connections, css);
 }
 
-void SaveAllObjects(const unordered_map<int, Pipe>& pipes,
+void tools::SaveAllObjects(const unordered_map<int, Pipe>& pipes,
     const unordered_map<int, CS>& css,
     const unordered_map<int, Connection>& connections) {
     string filename;
@@ -729,7 +702,7 @@ void SaveAllObjects(const unordered_map<int, Pipe>& pipes,
     cout << "Все объекты успешно сохранены в файл: " << filename + ".txt" << endl;
 }
 
-void LoadAllObjects(unordered_map<int, Pipe>& pipes,
+void tools::LoadAllObjects(unordered_map<int, Pipe>& pipes,
     unordered_map<int, CS>& css,
     unordered_map<int, Connection>& connections) {
     string filename;
@@ -805,7 +778,7 @@ void LoadAllObjects(unordered_map<int, Pipe>& pipes,
 }
 
 // Функция для построения матрицы смежности и вычисления полустепеней захода
-void BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
+void tools::BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
     const unordered_map<int, Connection>& connections,
     vector<vector<int>>& graph,
     vector<int>& inDegree,
@@ -821,7 +794,7 @@ void BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
         index++;
     }
 
-    int n = css.size();
+    int n =(int) css.size();
 
     // Инициализируем матрицу смежности и вектор полустепеней захода
     graph.assign(n, vector<int>());
@@ -842,12 +815,12 @@ void BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
 }
 
 // Алгоритм Кана для топологической сортировки
-vector<int> KahnTopologicalSort(const vector<vector<int>>& graph,
+vector<int> tools::KahnTopologicalSort(const vector<vector<int>>& graph,
     const vector<int>& inDegree,
     const unordered_map<int, int>& csIdToIndex,
     const unordered_map<int, int>& indexToCsId) {
 
-    int n = graph.size();
+    int n = (int)graph.size();
     vector<int> result;
     vector<int> tempInDegree = inDegree; // Рабочая копия
 
@@ -887,7 +860,7 @@ vector<int> KahnTopologicalSort(const vector<vector<int>>& graph,
 }
 
 // Основная функция топологической сортировки
-void TopologicalSort(const unordered_map<int, CS>& css,
+void tools::TopologicalSort(const unordered_map<int, CS>& css,
     const unordered_map<int, Connection>& connections) {
 
     cout << "\n=== ТОПОЛОГИЧЕСКАЯ СОРТИРОВКА ===" << endl;

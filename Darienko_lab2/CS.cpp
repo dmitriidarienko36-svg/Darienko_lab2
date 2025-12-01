@@ -75,14 +75,14 @@ ifstream& operator>>(ifstream& in, CS& cs) {
     return in;
 }
 
-void AddCS(unordered_map<int, CS>& css) {
+void CS::AddCS(unordered_map<int, CS>& css) {
     CS newCS;
     cin >> newCS;
     css.insert({ newCS.getId(), newCS });
     cout << "КС успешно добавлена!" << endl;
 }
 
-vector<int> SearchCSByName(const unordered_map<int, CS>& css) {
+vector<int> CS::SearchCSByName(const unordered_map<int, CS>& css) {
     vector<int> foundIds;
     cout << "Введите название КС для поиска: ";
     string searchName = GetName();
@@ -101,7 +101,7 @@ vector<int> SearchCSByName(const unordered_map<int, CS>& css) {
     return foundIds;
 }
 
-vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css) {
+vector<int> CS::SearchCSByUnusedPercentage(const unordered_map<int, CS>& css) {
     vector<int> foundIds;
     cout << "Введите минимальный процент незадействованных цехов: ";
     double minPercent = GetNumber(0.0, 100.0);
@@ -118,7 +118,7 @@ vector<int> SearchCSByUnusedPercentage(const unordered_map<int, CS>& css) {
     return foundIds;
 }
 
-vector<int> SearchCSMenu(const unordered_map<int, CS>& css) {
+vector<int> CS::SearchCSMenu(const unordered_map<int, CS>& css) {
     if (css.empty()) {
         cout << "Нет доступных КС для поиска!" << endl;
         return {};
@@ -174,18 +174,3 @@ vector<int> SearchCSMenu(const unordered_map<int, CS>& css) {
     return {};
 }
 
-void ChangeCSInWork(unordered_map<int, CS>& css, int csId) {
-    auto it = css.find(csId);
-    if (it == css.end()) {
-        cout << "КС с ID " << csId << " не существует!" << endl;
-        return;
-    }
-
-    CS& cs = it->second;
-    cout << "Текущее количество рабочих цехов: " << cs.getInwork() << endl;
-    cout << "Максимально возможное: " << cs.getCount() << endl;
-    cout << "Введите новое количество рабочих цехов: ";
-    int newInwork = GetNumber(0, cs.getCount());
-    cs.setInwork(newInwork);
-    cout << "Количество рабочих цехов обновлено!" << endl;
-}
