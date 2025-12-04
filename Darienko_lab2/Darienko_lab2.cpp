@@ -34,6 +34,7 @@ int main() {
     unordered_map<int, CS> css;
     unordered_map<int, Connection> connections;
     int option;
+    tools dekan;
 
     cout << "Логирование активно. Все входные данные записываются в program_log.txt" << endl;
 
@@ -49,42 +50,42 @@ int main() {
             AddCS(css);
             break;
         case 3:
-            ShowAllObjects(pipes, css);
+            dekan.ShowAllObjects(pipes, css);
             break;
         case 4: {
             vector<int> foundPipeIds = SearchPipeMenu(pipes);
             if (!foundPipeIds.empty()) {
-                EditFoundPipes(pipes, foundPipeIds, connections, css);
+                dekan.EditFoundPipes(pipes, foundPipeIds, connections, css);
             }
             break;
         }
         case 5: {
             vector<int> foundCSIds = SearchCSMenu(css);
             if (!foundCSIds.empty()) {
-                EditFoundCSWithConnections(css, foundCSIds, connections, pipes);
+                dekan.EditFoundCSWithConnections(css, foundCSIds, connections, pipes);
             }
             break;
         }
         case 6:
-            CreateConnection(connections, css, pipes);
+            dekan.CreateConnection(connections, css, pipes);
             break;
         case 7:
-            ShowAllConnections(connections, css, pipes);
+            dekan.ShowAllConnections(connections, css, pipes);
             break;
         case 8: {
             cout << "Введите ID соединения для удаления: ";
             int connId = GetNumber(1);
-            DeleteConnection(connections, css, pipes, connId);
+            dekan.DeleteConnection(connections, css, pipes, connId);
             break;
         }
         case 9:
-            TopologicalSort(css, connections);
+            dekan.TopologicalSort(css, connections);
             break;
         case 10:
-            SaveAllObjects(pipes, css, connections);
+            dekan.SaveAllObjects(pipes, css, connections);
             break;
         case 11:
-            LoadAllObjects(pipes, css, connections);
+            dekan.LoadAllObjects(pipes, css, connections);
             break;
         case 12:
             cout << "Выход из программы..." << endl;
