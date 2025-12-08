@@ -47,6 +47,10 @@ void WaitForAnyKey();
 
 
 class tools {
+private:
+    // Вспомогательные функции
+    double GetPipeCapacity(const Pipe& pipe);
+    double GetPipeWeight(const Pipe& pipe);
 public:
     // Функции для работы с объектами
     void ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css);
@@ -125,4 +129,14 @@ public:
         vector<int>& inDegree,
         unordered_map<int, int>& csIdToIndex,
         unordered_map<int, int>& indexToCsId);
+
+    // Функции для максимального потока и кратчайшего пути
+    void CalculateMaxFlow(const unordered_map<int, CS>& css,
+        const unordered_map<int, Connection>& connections,
+        const unordered_map<int, Pipe>& pipes);
+
+    void FindShortestPath(const unordered_map<int, CS>& css,
+        const unordered_map<int, Connection>& connections,
+        const unordered_map<int, Pipe>& pipes);
+
 };

@@ -21,9 +21,11 @@ void menu() {
     cout << "7. Просмотр всех соединений" << endl;
     cout << "8. Удалить соединение" << endl;
     cout << "9. Топологическая сортировка" << endl;
-    cout << "10. Сохранить все" << endl;
-    cout << "11. Загрузить все" << endl;
-    cout << "12. Выход" << endl;
+    cout << "10. Расчет максимального потока" << endl;
+    cout << "11. Поиск кратчайшего пути" << endl;
+    cout << "12. Сохранить все" << endl;
+    cout << "13. Загрузить все" << endl;
+    cout << "14. Выход" << endl;
     cout << "Ваш выбор: ";
 }
 
@@ -40,7 +42,7 @@ int main() {
 
     while (true) {
         menu();
-        option = GetNumber(1, 12);
+        option = GetNumber(1, 14);
 
         switch (option) {
         case 1:
@@ -82,12 +84,18 @@ int main() {
             dekan.TopologicalSort(css, connections);
             break;
         case 10:
-            dekan.SaveAllObjects(pipes, css, connections);
+            dekan.CalculateMaxFlow(css, connections, pipes);
             break;
         case 11:
-            dekan.LoadAllObjects(pipes, css, connections);
+            dekan.FindShortestPath(css, connections, pipes);
             break;
         case 12:
+            dekan.SaveAllObjects(pipes, css, connections);
+            break;
+        case 13:
+            dekan.LoadAllObjects(pipes, css, connections);
+            break;
+        case 14:
             cout << "Выход из программы..." << endl;
             return 0;
         }

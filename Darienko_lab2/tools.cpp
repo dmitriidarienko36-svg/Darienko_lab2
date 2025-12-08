@@ -1,10 +1,22 @@
-#include "tools.h"
+п»ї#include "tools.h"
 #include <iostream>
 #include <algorithm>
 #include <queue>
+#include <limits>
+#include <set>
+#include <stack>
 using namespace std;
 
-// Функция логирования - перезаписывает файл при каждом запуске
+// РљРѕРЅСЃС‚Р°РЅС‚С‹ РґР»СЏ РїСЂРѕРёР·РІРѕРґРёС‚РµР»СЊРЅРѕСЃС‚Рё С‚СЂСѓР± (РјРёР»Р»РёРѕРЅРѕРІ РјВі/СЃСѓС‚РєРё)
+const unordered_map<int, double> PIPE_AVERAGE_CAPACITIES = {
+    {530, 5.0},
+    {720, 12.0},
+    {1020, 30.0},
+    {1220, 55.0},
+    {1420, 95.0}
+};
+
+// Р¤СѓРЅРєС†РёСЏ Р»РѕРіРёСЂРѕРІР°РЅРёСЏ - РїРµСЂРµР·Р°РїРёСЃС‹РІР°РµС‚ С„Р°Р№Р» РїСЂРё РєР°Р¶РґРѕРј Р·Р°РїСѓСЃРєРµ
 void LogInput(const string& input) {
     static ofstream logFile("program_log.txt", ios::out);
     if (logFile.is_open()) {
@@ -21,81 +33,78 @@ string GetName() {
             return name;
         }
         else {
-            cout << "Неверный ввод. Пожалуйста, введите непустое название: ";
+            cout << "РќРµРІРµСЂРЅС‹Р№ РІРІРѕРґ. РџРѕР¶Р°Р»СѓР№СЃС‚Р°, РІРІРµРґРёС‚Рµ РЅРµРїСѓСЃС‚РѕРµ РЅР°Р·РІР°РЅРёРµ: ";
         }
     }
 }
 
-// Функция для проверки допустимого диаметра
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РїСЂРѕРІРµСЂРєРё РґРѕРїСѓСЃС‚РёРјРѕРіРѕ РґРёР°РјРµС‚СЂР°
 bool IsValidDiameter(int diameter) {
-    return diameter == 500 || diameter == 700 || diameter == 1000 || diameter == 1400;
+    return PIPE_AVERAGE_CAPACITIES.find(diameter) != PIPE_AVERAGE_CAPACITIES.end();
 }
 
-// Функция для получения диаметра трубы с проверкой допустимых значений
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РїРѕР»СѓС‡РµРЅРёСЏ РґРёР°РјРµС‚СЂР° С‚СЂСѓР±С‹ СЃ РїСЂРѕРІРµСЂРєРѕР№ РґРѕРїСѓСЃС‚РёРјС‹С… Р·РЅР°С‡РµРЅРёР№
 int GetPipeDiameter() {
     while (true) {
-        cout << "Выберите диаметр трубы:" << endl;
-        cout << "1. 500 мм" << endl;
-        cout << "2. 700 мм" << endl;
-        cout << "3. 1000 мм" << endl;
-        cout << "4. 1400 мм" << endl;
-        cout << "Введите номер варианта (1-4): ";
+        cout << "Р’С‹Р±РµСЂРёС‚Рµ РґРёР°РјРµС‚СЂ С‚СЂСѓР±С‹:" << endl;
+        int option = 1;
 
-        int choice = GetNumber(1, 4);
-
-        switch (choice) {
-        case 1:
-            return 500;
-        case 2:
-            return 700;
-        case 3:
-            return 1000;
-        case 4:
-            return 1400;
-        default:
-            cout << "Неверный выбор! Пожалуйста, выберите вариант от 1 до 4." << endl;
+        // Р”РёРЅР°РјРёС‡РµСЃРєРё РіРµРЅРµСЂРёСЂСѓРµРј РјРµРЅСЋ РёР· РґРѕСЃС‚СѓРїРЅС‹С… РґРёР°РјРµС‚СЂРѕРІ
+        for (const auto& diameter : PIPE_AVERAGE_CAPACITIES) {
+            cout << option << ". " << diameter.first << " РјРј ("
+                << diameter.second << " РјР»РЅ Рј^3/СЃСѓС‚)" << endl;
+            option++;
         }
+
+        cout << "Р’РІРµРґРёС‚Рµ РЅРѕРјРµСЂ РІР°СЂРёР°РЅС‚Р° (1-" << PIPE_AVERAGE_CAPACITIES.size() << "): ";
+
+        int choice = GetNumber(1, (int)PIPE_AVERAGE_CAPACITIES.size());
+
+        // РџСЂРµРѕР±СЂР°Р·СѓРµРј РІС‹Р±РѕСЂ РІ РґРёР°РјРµС‚СЂ
+        auto it = PIPE_AVERAGE_CAPACITIES.begin(); //РїРѕР»СѓС‡Р°РµРј РёС‚С‚РµСЂР°С‚РѕСЂ РЅР° РЅР°С‡Р°Р»Рѕ
+        advance(it, choice - 1); // РџРµСЂРµС…РѕРґРёРј Рє РІС‹Р±СЂР°РЅРЅРѕРјСѓ СЌР»РµРјРµРЅС‚Сѓ СЃРґРІРёРіР°СЏ РёС‚РµСЂР°С‚РѕСЂ
+        return it->first; // РІРѕР·РІСЂР°С‰Р°РµРј РґРёР°РјРµС‚СЂ РІС‹Р±СЂР°РЅРЅРѕРіРѕ СЌР»РµРјРµРЅС‚Р°
     }
 }
 
 void WaitForAnyKey() {
-    cout << "Нажмите Enter для продолжения..." << endl;
+    cout << "РќР°Р¶РјРёС‚Рµ Enter РґР»СЏ РїСЂРѕРґРѕР»Р¶РµРЅРёСЏ..." << endl;
     cin.ignore();
     cin.get();
 }
 
 void tools::ShowAllObjects(const unordered_map<int, Pipe>& pipes, const unordered_map<int, CS>& css) {
-    cout << "\n=== ВСЕ ОБЪЕКТЫ ===" << endl;
+    cout << "\n=== Р’РЎР• РћР‘РЄР•РљРўР« ===" << endl;
 
     if (pipes.empty()) {
-        cout << "Нет доступных труб!" << endl;
+        cout << "РќРµС‚ РґРѕСЃС‚СѓРїРЅС‹С… С‚СЂСѓР±!" << endl;
     }
     else {
-        cout << "\n--- ТРУБЫ ---" << endl;
+        cout << "\n--- РўР РЈР‘Р« ---" << endl;
         for (const auto& pair : pipes) {
             cout << pair.second;
         }
-        cout << "Всего труб: " << pipes.size() << endl;
+        cout << "Р’СЃРµРіРѕ С‚СЂСѓР±: " << pipes.size() << endl;
     }
 
     if (css.empty()) {
-        cout << "Нет доступных КС!" << endl;
+        cout << "РќРµС‚ РґРѕСЃС‚СѓРїРЅС‹С… РљРЎ!" << endl;
     }
     else {
-        cout << "\n--- КОМПРЕССОРНЫЕ СТАНЦИИ ---" << endl;
+        cout << "\n--- РљРћРњРџР Р•РЎРЎРћР РќР«Р• РЎРўРђРќР¦РР ---" << endl;
         for (const auto& pair : css) {
             cout << pair.second;
         }
-        cout << "Всего КС: " << css.size() << endl;
+        cout << "Р’СЃРµРіРѕ РљРЎ: " << css.size() << endl;
     }
 }
 
 
-// Функция для проверки существования соединения между двумя КС
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РїСЂРѕРІРµСЂРєРё СЃСѓС‰РµСЃС‚РІРѕРІР°РЅРёСЏ СЃРѕРµРґРёРЅРµРЅРёСЏ РјРµР¶РґСѓ РґРІСѓРјСЏ РљРЎ
 bool tools::ConnectionExists(const unordered_map<int, Connection>& connections, int cs1Id, int cs2Id) {
     for (const auto& pair : connections) {
         const Connection& conn = pair.second;
-        // Проверяем в обоих направлениях (cs1->cs2 и cs2->cs1)
+        // РџСЂРѕРІРµСЂСЏРµРј РІ РѕР±РѕРёС… РЅР°РїСЂР°РІР»РµРЅРёСЏС… (cs1->cs2 Рё cs2->cs1)
         if ((conn.getCsInId() == cs1Id && conn.getCsOutId() == cs2Id) ||
             (conn.getCsInId() == cs2Id && conn.getCsOutId() == cs1Id)) {
             return true;
@@ -104,60 +113,60 @@ bool tools::ConnectionExists(const unordered_map<int, Connection>& connections, 
     return false;
 }
 
-// Функция для создания соединения с проверками
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ СЃРѕР·РґР°РЅРёСЏ СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ РїСЂРѕРІРµСЂРєР°РјРё
 void tools::CreateConnection(unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css,
     unordered_map<int, Pipe>& pipes) {
 
-    cout << "\n=== СОЗДАНИЕ СОЕДИНЕНИЯ ===" << endl;
+    cout << "\n=== РЎРћР—Р”РђРќРР• РЎРћР•Р”РРќР•РќРРЇ ===" << endl;
 
-    // Проверяем, есть ли доступные КС
+    // РџСЂРѕРІРµСЂСЏРµРј, РµСЃС‚СЊ Р»Рё РґРѕСЃС‚СѓРїРЅС‹Рµ РљРЎ
     if (css.empty() || css.size() < 2) {
-        cout << "Для создания соединения необходимо как минимум 2 КС!" << endl;
+        cout << "Р”Р»СЏ СЃРѕР·РґР°РЅРёСЏ СЃРѕРµРґРёРЅРµРЅРёСЏ РЅРµРѕР±С…РѕРґРёРјРѕ РєР°Рє РјРёРЅРёРјСѓРј 2 РљРЎ!" << endl;
         return;
     }
 
-    // Выбор КС входа
-    cout << "Доступные КС:" << endl;
+    // Р’С‹Р±РѕСЂ РљРЎ РІС…РѕРґР°
+    cout << "Р”РѕСЃС‚СѓРїРЅС‹Рµ РљРЎ:" << endl;
     for (const auto& pair : css) {
         cout << "ID: " << pair.first << " - " << pair.second.getName() << endl;
     }
 
-    cout << "Введите ID КС входа: ";
+    cout << "Р’РІРµРґРёС‚Рµ ID РљРЎ РІС…РѕРґР°: ";
     int csInId = GetNumber(1);
     if (css.find(csInId) == css.end()) {
-        cout << "КС с ID " << csInId << " не существует!" << endl;
+        cout << "РљРЎ СЃ ID " << csInId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
         return;
     }
 
-    // Выбор КС выхода
-    cout << "Введите ID КС выхода: ";
+    // Р’С‹Р±РѕСЂ РљРЎ РІС‹С…РѕРґР°
+    cout << "Р’РІРµРґРёС‚Рµ ID РљРЎ РІС‹С…РѕРґР°: ";
     int csOutId = GetNumber(1);
     if (css.find(csOutId) == css.end()) {
-        cout << "КС с ID " << csOutId << " не существует!" << endl;
+        cout << "РљРЎ СЃ ID " << csOutId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
         return;
     }
 
-    // Проверка на петлю (соединение КС с самой собой)
+    // РџСЂРѕРІРµСЂРєР° РЅР° РїРµС‚Р»СЋ (СЃРѕРµРґРёРЅРµРЅРёРµ РљРЎ СЃ СЃР°РјРѕР№ СЃРѕР±РѕР№)
     if (csInId == csOutId) {
-        cout << "Ошибка: Нельзя создавать петли! КС не может быть соединена сама с собой." << endl;
+        cout << "РћС€РёР±РєР°: РќРµР»СЊР·СЏ СЃРѕР·РґР°РІР°С‚СЊ РїРµС‚Р»Рё! РљРЎ РЅРµ РјРѕР¶РµС‚ Р±С‹С‚СЊ СЃРѕРµРґРёРЅРµРЅР° СЃР°РјР° СЃ СЃРѕР±РѕР№." << endl;
         return;
     }
 
-    // Проверка на существующее соединение между этими КС
+    // РџСЂРѕРІРµСЂРєР° РЅР° СЃСѓС‰РµСЃС‚РІСѓСЋС‰РµРµ СЃРѕРµРґРёРЅРµРЅРёРµ РјРµР¶РґСѓ СЌС‚РёРјРё РљРЎ
     if (ConnectionExists(connections, csInId, csOutId)) {
-        cout << "Ошибка: Соединение между КС " << csInId << " и КС " << csOutId << " уже существует!" << endl;
-        cout << "Между двумя КС может быть только одно соединение." << endl;
+        cout << "РћС€РёР±РєР°: РЎРѕРµРґРёРЅРµРЅРёРµ РјРµР¶РґСѓ РљРЎ " << csInId << " Рё РљРЎ " << csOutId << " СѓР¶Рµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
+        cout << "РњРµР¶РґСѓ РґРІСѓРјСЏ РљРЎ РјРѕР¶РµС‚ Р±С‹С‚СЊ С‚РѕР»СЊРєРѕ РѕРґРЅРѕ СЃРѕРµРґРёРЅРµРЅРёРµ." << endl;
         return;
     }
 
-    // Выбор диаметра трубы с помощью новой функции
+    // Р’С‹Р±РѕСЂ РґРёР°РјРµС‚СЂР° С‚СЂСѓР±С‹ СЃ РїРѕРјРѕС‰СЊСЋ РЅРѕРІРѕР№ С„СѓРЅРєС†РёРё
     int diameter = GetPipeDiameter();
 
-    // Поиск свободной трубы подходящего диаметра
+    // РџРѕРёСЃРє СЃРІРѕР±РѕРґРЅРѕР№ С‚СЂСѓР±С‹ РїРѕРґС…РѕРґСЏС‰РµРіРѕ РґРёР°РјРµС‚СЂР°
     int selectedPipeId = -1;
 
-    // Ищем свободную трубу
+    // РС‰РµРј СЃРІРѕР±РѕРґРЅСѓСЋ С‚СЂСѓР±Сѓ
     for (const auto& pair : pipes) {
         const Pipe& pipe = pair.second;
         if (pipe.getDiameter() == diameter && !pipe.isConnected() && !pipe.isInRepair()) {
@@ -167,14 +176,14 @@ void tools::CreateConnection(unordered_map<int, Connection>& connections,
     }
 
     if (selectedPipeId != -1) {
-        cout << "Найдена свободная труба подходящего диаметра:" << endl;
+        cout << "РќР°Р№РґРµРЅР° СЃРІРѕР±РѕРґРЅР°СЏ С‚СЂСѓР±Р° РїРѕРґС…РѕРґСЏС‰РµРіРѕ РґРёР°РјРµС‚СЂР°:" << endl;
         auto pipeIt = pipes.find(selectedPipeId);
         if (pipeIt != pipes.end()) {
             cout << "ID: " << selectedPipeId << " - " << pipeIt->second.getName()
-                << " (длина: " << pipeIt->second.getLength() << ")" << endl;
+                << " (РґР»РёРЅР°: " << pipeIt->second.getLength() << ")" << endl;
         }
 
-        cout << "Использовать существующую трубу? (1 - да, 0 - создать новую): ";
+        cout << "РСЃРїРѕР»СЊР·РѕРІР°С‚СЊ СЃСѓС‰РµСЃС‚РІСѓСЋС‰СѓСЋ С‚СЂСѓР±Сѓ? (1 - РґР°, 0 - СЃРѕР·РґР°С‚СЊ РЅРѕРІСѓСЋ): ";
         int useExisting = GetNumber(0, 1);
 
         if (useExisting != 1) {
@@ -182,90 +191,90 @@ void tools::CreateConnection(unordered_map<int, Connection>& connections,
         }
     }
     else {
-        // Если не найдено подходящих труб, предлагаем создать новую
-        cout << "Свободных труб диаметром " << diameter << " мм не найдено." << endl;
-        cout << "Создать новую трубу? (1 - да, 0 - нет): ";
+        // Р•СЃР»Рё РЅРµ РЅР°Р№РґРµРЅРѕ РїРѕРґС…РѕРґСЏС‰РёС… С‚СЂСѓР±, РїСЂРµРґР»Р°РіР°РµРј СЃРѕР·РґР°С‚СЊ РЅРѕРІСѓСЋ
+        cout << "РЎРІРѕР±РѕРґРЅС‹С… С‚СЂСѓР± РґРёР°РјРµС‚СЂРѕРј " << diameter << " РјРј РЅРµ РЅР°Р№РґРµРЅРѕ." << endl;
+        cout << "РЎРѕР·РґР°С‚СЊ РЅРѕРІСѓСЋ С‚СЂСѓР±Сѓ? (1 - РґР°, 0 - РЅРµС‚): ";
         int createNew = GetNumber(0, 1);
 
         if (createNew != 1) {
-            cout << "Создание соединения отменено." << endl;
+            cout << "РЎРѕР·РґР°РЅРёРµ СЃРѕРµРґРёРЅРµРЅРёСЏ РѕС‚РјРµРЅРµРЅРѕ." << endl;
             return;
         }
     }
 
-    // Если не выбрана существующая труба, создаем новую
+    // Р•СЃР»Рё РЅРµ РІС‹Р±СЂР°РЅР° СЃСѓС‰РµСЃС‚РІСѓСЋС‰Р°СЏ С‚СЂСѓР±Р°, СЃРѕР·РґР°РµРј РЅРѕРІСѓСЋ
     if (selectedPipeId == -1) {
-        cout << "Создание новой трубы..." << endl;
+        cout << "РЎРѕР·РґР°РЅРёРµ РЅРѕРІРѕР№ С‚СЂСѓР±С‹..." << endl;
 
-        // Создаем новую трубу через конструктор и устанавливаем параметры
+        // РЎРѕР·РґР°РµРј РЅРѕРІСѓСЋ С‚СЂСѓР±Сѓ С‡РµСЂРµР· РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ Рё СѓСЃС‚Р°РЅР°РІР»РёРІР°РµРј РїР°СЂР°РјРµС‚СЂС‹
         Pipe newPipe;
 
-        // Устанавливаем параметры через отдельные запросы
-        cout << "ID новой трубы: " << newPipe.getId() << endl;
-        cout << "Введите название трубы:" << endl;
+        // РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј РїР°СЂР°РјРµС‚СЂС‹ С‡РµСЂРµР· РѕС‚РґРµР»СЊРЅС‹Рµ Р·Р°РїСЂРѕСЃС‹
+        cout << "ID РЅРѕРІРѕР№ С‚СЂСѓР±С‹: " << newPipe.getId() << endl;
+        cout << "Р’РІРµРґРёС‚Рµ РЅР°Р·РІР°РЅРёРµ С‚СЂСѓР±С‹:" << endl;
         string name = GetName();
 
-        cout << "Введите длину трубы:" << endl;
+        cout << "Р’РІРµРґРёС‚Рµ РґР»РёРЅСѓ С‚СЂСѓР±С‹:" << endl;
         double length = GetNumber(0.01);
 
-        cout << "Труба в ремонте? (1 - да, 0 - нет):" << endl;
+        cout << "РўСЂСѓР±Р° РІ СЂРµРјРѕРЅС‚Рµ? (1 - РґР°, 0 - РЅРµС‚):" << endl;
         bool inRepair = GetNumber(0, 1);
 
-        // Создаем трубу с нужными параметрами через конструктор
+        // РЎРѕР·РґР°РµРј С‚СЂСѓР±Сѓ СЃ РЅСѓР¶РЅС‹РјРё РїР°СЂР°РјРµС‚СЂР°РјРё С‡РµСЂРµР· РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ
         Pipe customPipe(newPipe.getId(), name, length, diameter, inRepair);
-        customPipe.setConnectionId(-1); // Гарантируем, что не соединена
+        customPipe.setConnectionId(-1); // Р“Р°СЂР°РЅС‚РёСЂСѓРµРј, С‡С‚Рѕ РЅРµ СЃРѕРµРґРёРЅРµРЅР°
 
         selectedPipeId = customPipe.getId();
         pipes.insert({ selectedPipeId, customPipe });
-        cout << "Новая труба создана с ID: " << selectedPipeId << " (диаметр: " << diameter << " мм)" << endl;
+        cout << "РќРѕРІР°СЏ С‚СЂСѓР±Р° СЃРѕР·РґР°РЅР° СЃ ID: " << selectedPipeId << " (РґРёР°РјРµС‚СЂ: " << diameter << " РјРј)" << endl;
     }
 
-    // Повторная проверка трубы перед созданием соединения
+    // РџРѕРІС‚РѕСЂРЅР°СЏ РїСЂРѕРІРµСЂРєР° С‚СЂСѓР±С‹ РїРµСЂРµРґ СЃРѕР·РґР°РЅРёРµРј СЃРѕРµРґРёРЅРµРЅРёСЏ
     auto pipeIt = pipes.find(selectedPipeId);
     if (pipeIt == pipes.end()) {
-        cout << "Ошибка: труба не найдена!" << endl;
+        cout << "РћС€РёР±РєР°: С‚СЂСѓР±Р° РЅРµ РЅР°Р№РґРµРЅР°!" << endl;
         return;
     }
 
-    // Проверяем, что диаметр трубы соответствует требуемому
+    // РџСЂРѕРІРµСЂСЏРµРј, С‡С‚Рѕ РґРёР°РјРµС‚СЂ С‚СЂСѓР±С‹ СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓРµС‚ С‚СЂРµР±СѓРµРјРѕРјСѓ
     if (pipeIt->second.getDiameter() != diameter) {
-        cout << "Ошибка: диаметр трубы (" << pipeIt->second.getDiameter()
-            << " мм) не соответствует требуемому (" << diameter << " мм)!" << endl;
+        cout << "РћС€РёР±РєР°: РґРёР°РјРµС‚СЂ С‚СЂСѓР±С‹ (" << pipeIt->second.getDiameter()
+            << " РјРј) РЅРµ СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓРµС‚ С‚СЂРµР±СѓРµРјРѕРјСѓ (" << diameter << " РјРј)!" << endl;
         return;
     }
 
-    // Проверяем, не участвует ли труба уже в соединении
+    // РџСЂРѕРІРµСЂСЏРµРј, РЅРµ СѓС‡Р°СЃС‚РІСѓРµС‚ Р»Рё С‚СЂСѓР±Р° СѓР¶Рµ РІ СЃРѕРµРґРёРЅРµРЅРёРё
     if (pipeIt->second.isConnected()) {
-        cout << "Ошибка: труба уже участвует в соединении!" << endl;
+        cout << "РћС€РёР±РєР°: С‚СЂСѓР±Р° СѓР¶Рµ СѓС‡Р°СЃС‚РІСѓРµС‚ РІ СЃРѕРµРґРёРЅРµРЅРёРё!" << endl;
         return;
     }
 
-    // Проверяем, не в ремонте ли труба
+    // РџСЂРѕРІРµСЂСЏРµРј, РЅРµ РІ СЂРµРјРѕРЅС‚Рµ Р»Рё С‚СЂСѓР±Р°
     if (pipeIt->second.isInRepair()) {
-        cout << "Труба в ремонте и не может быть использована!" << endl;
+        cout << "РўСЂСѓР±Р° РІ СЂРµРјРѕРЅС‚Рµ Рё РЅРµ РјРѕР¶РµС‚ Р±С‹С‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅР°!" << endl;
         return;
     }
 
-    // Создаем соединение
+    // РЎРѕР·РґР°РµРј СЃРѕРµРґРёРЅРµРЅРёРµ
     Connection newConn;
     newConn = Connection(newConn.getId(), csInId, csOutId, selectedPipeId);
 
-    // Обновляем связи
+    // РћР±РЅРѕРІР»СЏРµРј СЃРІСЏР·Рё
     connections.insert({ newConn.getId(), newConn });
 
-    // Обновляем трубу
+    // РћР±РЅРѕРІР»СЏРµРј С‚СЂСѓР±Сѓ
     pipeIt->second.setConnectionId(newConn.getId());
 
-    // Обновляем КС
+    // РћР±РЅРѕРІР»СЏРµРј РљРЎ
     css[csInId].addConnection(newConn.getId());
     css[csOutId].addConnection(newConn.getId());
 
-    cout << "Соединение успешно создано! ID соединения: " << newConn.getId() << endl;
-    cout << "КС входа: " << csInId << ", КС выхода: " << csOutId
-        << ", Труба: " << selectedPipeId << " (диаметр: " << diameter << " мм)" << endl;
+    cout << "РЎРѕРµРґРёРЅРµРЅРёРµ СѓСЃРїРµС€РЅРѕ СЃРѕР·РґР°РЅРѕ! ID СЃРѕРµРґРёРЅРµРЅРёСЏ: " << newConn.getId() << endl;
+    cout << "РљРЎ РІС…РѕРґР°: " << csInId << ", РљРЎ РІС‹С…РѕРґР°: " << csOutId
+        << ", РўСЂСѓР±Р°: " << selectedPipeId << " (РґРёР°РјРµС‚СЂ: " << diameter << " РјРј)" << endl;
 }
 
-// Функция для удаления соединения
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ СЃРѕРµРґРёРЅРµРЅРёСЏ
 void tools::DeleteConnection(unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css,
     unordered_map<int, Pipe>& pipes,
@@ -273,25 +282,25 @@ void tools::DeleteConnection(unordered_map<int, Connection>& connections,
 
     auto connIt = connections.find(connId);
     if (connIt == connections.end()) {
-        cout << "Соединение с ID " << connId << " не существует!" << endl;
+        cout << "РЎРѕРµРґРёРЅРµРЅРёРµ СЃ ID " << connId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
         return;
     }
 
     Connection& conn = connIt->second;
 
-    cout << "Вы уверены, что хотите удалить соединение ID " << connId << "? (1 - да, 0 - нет): ";
+    cout << "Р’С‹ СѓРІРµСЂРµРЅС‹, С‡С‚Рѕ С…РѕС‚РёС‚Рµ СѓРґР°Р»РёС‚СЊ СЃРѕРµРґРёРЅРµРЅРёРµ ID " << connId << "? (1 - РґР°, 0 - РЅРµС‚): ";
     int confirm = GetNumber(0, 1);
     if (confirm != 1) {
         return;
     }
 
-    // Освобождаем трубу
+    // РћСЃРІРѕР±РѕР¶РґР°РµРј С‚СЂСѓР±Сѓ
     auto pipeIt = pipes.find(conn.getPipeId());
     if (pipeIt != pipes.end()) {
         pipeIt->second.disconnect();
     }
 
-    // Удаляем соединения из КС
+    // РЈРґР°Р»СЏРµРј СЃРѕРµРґРёРЅРµРЅРёСЏ РёР· РљРЎ
     auto csInIt = css.find(conn.getCsInId());
     if (csInIt != css.end()) {
         csInIt->second.removeConnection(connId);
@@ -302,12 +311,12 @@ void tools::DeleteConnection(unordered_map<int, Connection>& connections,
         csOutIt->second.removeConnection(connId);
     }
 
-    // Удаляем соединение
+    // РЈРґР°Р»СЏРµРј СЃРѕРµРґРёРЅРµРЅРёРµ
     connections.erase(connIt);
-    cout << "Соединение удалено!" << endl;
+    cout << "РЎРѕРµРґРёРЅРµРЅРёРµ СѓРґР°Р»РµРЅРѕ!" << endl;
 }
 
-// Функция для удаления всех соединений, связанных с КС
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ РІСЃРµС… СЃРѕРµРґРёРЅРµРЅРёР№, СЃРІСЏР·Р°РЅРЅС‹С… СЃ РљРЎ
 void tools::DeleteConnectionsByCS(unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css,
     unordered_map<int, Pipe>& pipes,
@@ -315,7 +324,7 @@ void tools::DeleteConnectionsByCS(unordered_map<int, Connection>& connections,
 
     vector<int> connectionsToDelete;
 
-    // Находим все соединения, связанные с этой КС
+    // РќР°С…РѕРґРёРј РІСЃРµ СЃРѕРµРґРёРЅРµРЅРёСЏ, СЃРІСЏР·Р°РЅРЅС‹Рµ СЃ СЌС‚РѕР№ РљРЎ
     for (const auto& pair : connections) {
         const Connection& conn = pair.second;
         if (conn.getCsInId() == csId || conn.getCsOutId() == csId) {
@@ -323,13 +332,13 @@ void tools::DeleteConnectionsByCS(unordered_map<int, Connection>& connections,
         }
     }
 
-    // Удаляем найденные соединения
+    // РЈРґР°Р»СЏРµРј РЅР°Р№РґРµРЅРЅС‹Рµ СЃРѕРµРґРёРЅРµРЅРёСЏ
     for (int connId : connectionsToDelete) {
         DeleteConnection(connections, css, pipes, connId);
     }
 }
 
-// Функция для удаления всех соединений, связанных с трубой
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ РІСЃРµС… СЃРѕРµРґРёРЅРµРЅРёР№, СЃРІСЏР·Р°РЅРЅС‹С… СЃ С‚СЂСѓР±РѕР№
 void tools::DeleteConnectionsByPipe(unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css,
     unordered_map<int, Pipe>& pipes,
@@ -337,7 +346,7 @@ void tools::DeleteConnectionsByPipe(unordered_map<int, Connection>& connections,
 
     vector<int> connectionsToDelete;
 
-    // Находим все соединения, связанные с этой трубой
+    // РќР°С…РѕРґРёРј РІСЃРµ СЃРѕРµРґРёРЅРµРЅРёСЏ, СЃРІСЏР·Р°РЅРЅС‹Рµ СЃ СЌС‚РѕР№ С‚СЂСѓР±РѕР№
     for (const auto& pair : connections) {
         const Connection& conn = pair.second;
         if (conn.getPipeId() == pipeId) {
@@ -345,21 +354,21 @@ void tools::DeleteConnectionsByPipe(unordered_map<int, Connection>& connections,
         }
     }
 
-    // Удаляем найденные соединения
+    // РЈРґР°Р»СЏРµРј РЅР°Р№РґРµРЅРЅС‹Рµ СЃРѕРµРґРёРЅРµРЅРёСЏ
     for (int connId : connectionsToDelete) {
         DeleteConnection(connections, css, pipes, connId);
     }
 }
 
-// Функция для отображения всех соединений
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ РІСЃРµС… СЃРѕРµРґРёРЅРµРЅРёР№
 void tools::ShowAllConnections(const unordered_map<int, Connection>& connections,
     const unordered_map<int, CS>& css,
     const unordered_map<int, Pipe>& pipes) {
 
-    cout << "\n=== ВСЕ СОЕДИНЕНИЯ ===" << endl;
+    cout << "\n=== Р’РЎР• РЎРћР•Р”РРќР•РќРРЇ ===" << endl;
 
     if (connections.empty()) {
-        cout << "Нет созданных соединений." << endl;
+        cout << "РќРµС‚ СЃРѕР·РґР°РЅРЅС‹С… СЃРѕРµРґРёРЅРµРЅРёР№." << endl;
         return;
     }
 
@@ -367,28 +376,28 @@ void tools::ShowAllConnections(const unordered_map<int, Connection>& connections
         const Connection& conn = pair.second;
         cout << conn;
 
-        // Дополнительная информация о связанных объектах
+        // Р”РѕРїРѕР»РЅРёС‚РµР»СЊРЅР°СЏ РёРЅС„РѕСЂРјР°С†РёСЏ Рѕ СЃРІСЏР·Р°РЅРЅС‹С… РѕР±СЉРµРєС‚Р°С…
         auto csInIt = css.find(conn.getCsInId());
         auto csOutIt = css.find(conn.getCsOutId());
         auto pipeIt = pipes.find(conn.getPipeId());
 
         if (csInIt != css.end()) {
-            cout << "  КС входа: " << csInIt->second.getName() << " (ID: " << conn.getCsInId() << ")" << endl;
+            cout << "  РљРЎ РІС…РѕРґР°: " << csInIt->second.getName() << " (ID: " << conn.getCsInId() << ")" << endl;
         }
         if (csOutIt != css.end()) {
-            cout << "  КС выхода: " << csOutIt->second.getName() << " (ID: " << conn.getCsOutId() << ")" << endl;
+            cout << "  РљРЎ РІС‹С…РѕРґР°: " << csOutIt->second.getName() << " (ID: " << conn.getCsOutId() << ")" << endl;
         }
         if (pipeIt != pipes.end()) {
-            cout << "  Труба: " << pipeIt->second.getName() << " (ID: " << conn.getPipeId()
-                << ", диаметр: " << pipeIt->second.getDiameter() << ")" << endl;
+            cout << "  РўСЂСѓР±Р°: " << pipeIt->second.getName() << " (ID: " << conn.getPipeId()
+                << ", РґРёР°РјРµС‚СЂ: " << pipeIt->second.getDiameter() << ")" << endl;
         }
         cout << endl;
     }
 
-    cout << "Всего соединений: " << connections.size() << endl;
+    cout << "Р’СЃРµРіРѕ СЃРѕРµРґРёРЅРµРЅРёР№: " << connections.size() << endl;
 }
 
-// Функция для удаления КС с учетом соединений
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ РљРЎ СЃ СѓС‡РµС‚РѕРј СЃРѕРµРґРёРЅРµРЅРёР№
 void tools::DeleteCSWithConnections(unordered_map<int, CS>& css,
     unordered_map<int, Connection>& connections,
     unordered_map<int, Pipe>& pipes,
@@ -396,36 +405,36 @@ void tools::DeleteCSWithConnections(unordered_map<int, CS>& css,
 
     auto it = css.find(csId);
     if (it == css.end()) {
-        cout << "КС с ID " << csId << " не существует!" << endl;
+        cout << "РљРЎ СЃ ID " << csId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
         return;
     }
 
     const CS& cs = it->second;
 
     if (cs.isConnected()) {
-        cout << "Предупреждение! КС участвует в " << cs.getConnectionIds().size()
-            << " соединениях. Удаление приведет к разрыву всех соединений." << endl;
+        cout << "РџСЂРµРґСѓРїСЂРµР¶РґРµРЅРёРµ! РљРЎ СѓС‡Р°СЃС‚РІСѓРµС‚ РІ " << cs.getConnectionIds().size()
+            << " СЃРѕРµРґРёРЅРµРЅРёСЏС…. РЈРґР°Р»РµРЅРёРµ РїСЂРёРІРµРґРµС‚ Рє СЂР°Р·СЂС‹РІСѓ РІСЃРµС… СЃРѕРµРґРёРЅРµРЅРёР№." << endl;
 
-        cout << "Продолжить удаление? (1 - да, 0 - нет): ";
+        cout << "РџСЂРѕРґРѕР»Р¶РёС‚СЊ СѓРґР°Р»РµРЅРёРµ? (1 - РґР°, 0 - РЅРµС‚): ";
         int confirm = GetNumber(0, 1);
         if (confirm != 1) {
-            cout << "Удаление отменено." << endl;
+            cout << "РЈРґР°Р»РµРЅРёРµ РѕС‚РјРµРЅРµРЅРѕ." << endl;
             return;
         }
 
-        // Удаляем все соединения, связанные с этой КС
+        // РЈРґР°Р»СЏРµРј РІСЃРµ СЃРѕРµРґРёРЅРµРЅРёСЏ, СЃРІСЏР·Р°РЅРЅС‹Рµ СЃ СЌС‚РѕР№ РљРЎ
         DeleteConnectionsByCS(connections, css, pipes, csId);
     }
 
-    cout << "Вы уверены, что хотите удалить КС '" << cs.getName() << "'? (1 - да, 0 - нет): ";
+    cout << "Р’С‹ СѓРІРµСЂРµРЅС‹, С‡С‚Рѕ С…РѕС‚РёС‚Рµ СѓРґР°Р»РёС‚СЊ РљРЎ '" << cs.getName() << "'? (1 - РґР°, 0 - РЅРµС‚): ";
     int finalConfirm = GetNumber(0, 1);
     if (finalConfirm == 1) {
         css.erase(it);
-        cout << "КС удалена!" << endl;
+        cout << "РљРЎ СѓРґР°Р»РµРЅР°!" << endl;
     }
 }
 
-// Функция для удаления труб с учетом соединений
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ С‚СЂСѓР± СЃ СѓС‡РµС‚РѕРј СЃРѕРµРґРёРЅРµРЅРёР№
 void tools::DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
     const vector<int>& pipeIds,
     unordered_map<int, Connection>& connections,
@@ -433,7 +442,7 @@ void tools::DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
 
     if (pipeIds.empty()) return;
 
-    // Проверяем, есть ли соединенные трубы
+    // РџСЂРѕРІРµСЂСЏРµРј, РµСЃС‚СЊ Р»Рё СЃРѕРµРґРёРЅРµРЅРЅС‹Рµ С‚СЂСѓР±С‹
     vector<int> connectedPipes;
     for (int id : pipeIds) {
         auto it = pipes.find(id);
@@ -443,22 +452,22 @@ void tools::DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
     }
 
     if (!connectedPipes.empty()) {
-        cout << "Предупреждение! Следующие трубы участвуют в соединениях: ";
+        cout << "РџСЂРµРґСѓРїСЂРµР¶РґРµРЅРёРµ! РЎР»РµРґСѓСЋС‰РёРµ С‚СЂСѓР±С‹ СѓС‡Р°СЃС‚РІСѓСЋС‚ РІ СЃРѕРµРґРёРЅРµРЅРёСЏС…: ";
         for (int id : connectedPipes) cout << id << " ";
-        cout << "\nУдаление приведет к разрыву соединений. Продолжить? (1 - да, 0 - нет): ";
+        cout << "\nРЈРґР°Р»РµРЅРёРµ РїСЂРёРІРµРґРµС‚ Рє СЂР°Р·СЂС‹РІСѓ СЃРѕРµРґРёРЅРµРЅРёР№. РџСЂРѕРґРѕР»Р¶РёС‚СЊ? (1 - РґР°, 0 - РЅРµС‚): ";
         int confirm = GetNumber(0, 1);
         if (confirm != 1) {
-            cout << "Удаление отменено." << endl;
+            cout << "РЈРґР°Р»РµРЅРёРµ РѕС‚РјРµРЅРµРЅРѕ." << endl;
             return;
         }
 
-        // Удаляем соединения, связанные с этими трубами
+        // РЈРґР°Р»СЏРµРј СЃРѕРµРґРёРЅРµРЅРёСЏ, СЃРІСЏР·Р°РЅРЅС‹Рµ СЃ СЌС‚РёРјРё С‚СЂСѓР±Р°РјРё
         for (int pipeId : connectedPipes) {
             DeleteConnectionsByPipe(connections, css, pipes, pipeId);
         }
     }
 
-    cout << "Вы уверены, что хотите удалить выбранные трубы? (1 - да, 0 - нет): ";
+    cout << "Р’С‹ СѓРІРµСЂРµРЅС‹, С‡С‚Рѕ С…РѕС‚РёС‚Рµ СѓРґР°Р»РёС‚СЊ РІС‹Р±СЂР°РЅРЅС‹Рµ С‚СЂСѓР±С‹? (1 - РґР°, 0 - РЅРµС‚): ";
     int confirm = GetNumber(0, 1);
 
     if (confirm == 1) {
@@ -470,63 +479,63 @@ void tools::DeletePipesWithConnections(unordered_map<int, Pipe>& pipes,
                 deletedCount++;
             }
         }
-        cout << "Удалено труб: " << deletedCount << endl;
+        cout << "РЈРґР°Р»РµРЅРѕ С‚СЂСѓР±: " << deletedCount << endl;
 
-        // Показываем обновленное состояние
-        cout << "\nОставшееся количество труб: " << pipes.size() << endl;
-        cout << "Оставшееся количество соединений: " << connections.size() << endl;
+        // РџРѕРєР°Р·С‹РІР°РµРј РѕР±РЅРѕРІР»РµРЅРЅРѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ
+        cout << "\nРћСЃС‚Р°РІС€РµРµСЃСЏ РєРѕР»РёС‡РµСЃС‚РІРѕ С‚СЂСѓР±: " << pipes.size() << endl;
+        cout << "РћСЃС‚Р°РІС€РµРµСЃСЏ РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРѕРµРґРёРЅРµРЅРёР№: " << connections.size() << endl;
     }
 }
 
 vector<int> tools::SelectPipeIds(const vector<int>& availableIds) {
     vector<int> selectedIds;
-    cout << "\nДоступные ID труб: ";
+    cout << "\nР”РѕСЃС‚СѓРїРЅС‹Рµ ID С‚СЂСѓР±: ";
     for (int id : availableIds) cout << id << " ";
     cout << endl;
 
-    cout << "Вводите ID труб по одному (0 - завершить выбор):" << endl;
+    cout << "Р’РІРѕРґРёС‚Рµ ID С‚СЂСѓР± РїРѕ РѕРґРЅРѕРјСѓ (0 - Р·Р°РІРµСЂС€РёС‚СЊ РІС‹Р±РѕСЂ):" << endl;
     while (true) {
-        cout << "Введите ID: ";
+        cout << "Р’РІРµРґРёС‚Рµ ID: ";
         int id = GetNumber(0);
         if (id == 0) break;
 
         if (find(availableIds.begin(), availableIds.end(), id) == availableIds.end()) {
-            cout << "Труба с ID " << id << " не найдена!" << endl;
+            cout << "РўСЂСѓР±Р° СЃ ID " << id << " РЅРµ РЅР°Р№РґРµРЅР°!" << endl;
             continue;
         }
 
         if (find(selectedIds.begin(), selectedIds.end(), id) != selectedIds.end()) {
-            cout << "Труба с ID " << id << " уже выбрана!" << endl;
+            cout << "РўСЂСѓР±Р° СЃ ID " << id << " СѓР¶Рµ РІС‹Р±СЂР°РЅР°!" << endl;
             continue;
         }
 
         selectedIds.push_back(id);
-        cout << "Труба " << id << " добавлена к выбору." << endl;
+        cout << "РўСЂСѓР±Р° " << id << " РґРѕР±Р°РІР»РµРЅР° Рє РІС‹Р±РѕСЂСѓ." << endl;
     }
 
     if (!selectedIds.empty()) {
-        cout << "\nВыбранные ID труб: ";
+        cout << "\nР’С‹Р±СЂР°РЅРЅС‹Рµ ID С‚СЂСѓР±: ";
         for (int id : selectedIds) cout << id << " ";
-        cout << endl << "Всего выбрано труб: " << selectedIds.size() << endl;
+        cout << endl << "Р’СЃРµРіРѕ РІС‹Р±СЂР°РЅРѕ С‚СЂСѓР±: " << selectedIds.size() << endl;
     }
     else {
-        cout << "Не выбрано ни одной трубы!" << endl;
+        cout << "РќРµ РІС‹Р±СЂР°РЅРѕ РЅРё РѕРґРЅРѕР№ С‚СЂСѓР±С‹!" << endl;
     }
     return selectedIds;
 }
 
-// Функция редактирования труб с учетом соединений
+// Р¤СѓРЅРєС†РёСЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ С‚СЂСѓР± СЃ СѓС‡РµС‚РѕРј СЃРѕРµРґРёРЅРµРЅРёР№
 void tools::EditFoundPipesWithConnections(unordered_map<int, Pipe>& pipes,
     const vector<int>& foundIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css) {
 
     if (foundIds.empty()) {
-        cout << "Нет труб для редактирования!" << endl;
+        cout << "РќРµС‚ С‚СЂСѓР± РґР»СЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ!" << endl;
         return;
     }
 
-    cout << "\n=== НАЙДЕННЫЕ ТРУБЫ ===" << endl;
+    cout << "\n=== РќРђР™Р”Р•РќРќР«Р• РўР РЈР‘Р« ===" << endl;
     for (int id : foundIds) {
         auto it = pipes.find(id);
         if (it != pipes.end()) {
@@ -534,23 +543,23 @@ void tools::EditFoundPipesWithConnections(unordered_map<int, Pipe>& pipes,
         }
     }
 
-    // Используем улучшенную функцию обработки
+    // РСЃРїРѕР»СЊР·СѓРµРј СѓР»СѓС‡С€РµРЅРЅСѓСЋ С„СѓРЅРєС†РёСЋ РѕР±СЂР°Р±РѕС‚РєРё
     ProcessPipeActionWithConnections(pipes, foundIds, connections, css);
 }
 
-// Функция редактирования КС с учетом соединений
+// Р¤СѓРЅРєС†РёСЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ РљРЎ СЃ СѓС‡РµС‚РѕРј СЃРѕРµРґРёРЅРµРЅРёР№
 void tools::EditFoundCSWithConnections(unordered_map<int, CS>& css,
     const vector<int>& foundIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, Pipe>& pipes) {
 
     if (foundIds.empty()) {
-        cout << "Нет КС для редактирования!" << endl;
+        cout << "РќРµС‚ РљРЎ РґР»СЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ!" << endl;
         return;
     }
 
-    // Показываем найденные КС
-    cout << "\n=== НАЙДЕННЫЕ КС ===" << endl;
+    // РџРѕРєР°Р·С‹РІР°РµРј РЅР°Р№РґРµРЅРЅС‹Рµ РљРЎ
+    cout << "\n=== РќРђР™Р”Р•РќРќР«Р• РљРЎ ===" << endl;
     for (int id : foundIds) {
         auto it = css.find(id);
         if (it != css.end()) {
@@ -558,34 +567,34 @@ void tools::EditFoundCSWithConnections(unordered_map<int, CS>& css,
         }
     }
 
-    // Выбор конкретной КС для редактирования
-    cout << "\nВведите ID КС для редактирования: ";
+    // Р’С‹Р±РѕСЂ РєРѕРЅРєСЂРµС‚РЅРѕР№ РљРЎ РґР»СЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ
+    cout << "\nР’РІРµРґРёС‚Рµ ID РљРЎ РґР»СЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ: ";
     int editId = GetNumber(1);
 
-    // Проверяем, что ID есть в найденных
+    // РџСЂРѕРІРµСЂСЏРµРј, С‡С‚Рѕ ID РµСЃС‚СЊ РІ РЅР°Р№РґРµРЅРЅС‹С…
     if (find(foundIds.begin(), foundIds.end(), editId) == foundIds.end()) {
-        cout << "КС с ID " << editId << " не найдена в результатах поиска!" << endl;
+        cout << "РљРЎ СЃ ID " << editId << " РЅРµ РЅР°Р№РґРµРЅР° РІ СЂРµР·СѓР»СЊС‚Р°С‚Р°С… РїРѕРёСЃРєР°!" << endl;
         return;
     }
 
-    // Меню действий для выбранной КС
+    // РњРµРЅСЋ РґРµР№СЃС‚РІРёР№ РґР»СЏ РІС‹Р±СЂР°РЅРЅРѕР№ РљРЎ
     int choice;
     do {
         auto it = css.find(editId);
         if (it == css.end()) {
-            cout << "КС с ID " << editId << " не существует!" << endl;
+            cout << "РљРЎ СЃ ID " << editId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
             return;
         }
 
         CS& cs = it->second;
 
-        cout << "\n=== РЕДАКТИРОВАНИЕ КС ===" << endl;
+        cout << "\n=== Р Р•Р”РђРљРўРР РћР’РђРќРР• РљРЎ ===" << endl;
         cout << cs;
-        cout << "\nВыберите действие:" << endl;
-        cout << "1. Изменить количество рабочих цехов" << endl;
-        cout << "2. Удалить КС" << endl;
-        cout << "3. Вернуться в главное меню" << endl;
-        cout << "Введите выбор: ";
+        cout << "\nР’С‹Р±РµСЂРёС‚Рµ РґРµР№СЃС‚РІРёРµ:" << endl;
+        cout << "1. РР·РјРµРЅРёС‚СЊ РєРѕР»РёС‡РµСЃС‚РІРѕ СЂР°Р±РѕС‡РёС… С†РµС…РѕРІ" << endl;
+        cout << "2. РЈРґР°Р»РёС‚СЊ РљРЎ" << endl;
+        cout << "3. Р’РµСЂРЅСѓС‚СЊСЃСЏ РІ РіР»Р°РІРЅРѕРµ РјРµРЅСЋ" << endl;
+        cout << "Р’РІРµРґРёС‚Рµ РІС‹Р±РѕСЂ: ";
 
         choice = GetNumber(1, 3);
 
@@ -595,31 +604,31 @@ void tools::EditFoundCSWithConnections(unordered_map<int, CS>& css,
             break;
         case 2:
             DeleteCSWithConnections(css, connections, pipes, editId);
-            // После удаления выходим из меню
+            // РџРѕСЃР»Рµ СѓРґР°Р»РµРЅРёСЏ РІС‹С…РѕРґРёРј РёР· РјРµРЅСЋ
             return;
         case 3:
-            cout << "Возврат в главное меню..." << endl;
+            cout << "Р’РѕР·РІСЂР°С‚ РІ РіР»Р°РІРЅРѕРµ РјРµРЅСЋ..." << endl;
             break;
         }
     } while (choice != 3);
 }
 
-// Функция обработки действий с трубами с учетом соединений
+// Р¤СѓРЅРєС†РёСЏ РѕР±СЂР°Р±РѕС‚РєРё РґРµР№СЃС‚РІРёР№ СЃ С‚СЂСѓР±Р°РјРё СЃ СѓС‡РµС‚РѕРј СЃРѕРµРґРёРЅРµРЅРёР№
 void tools::ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
     const vector<int>& selectedIds,
     unordered_map<int, Connection>& connections,
     unordered_map<int, CS>& css) {
     if (selectedIds.empty()) {
-        cout << "Не выбрано ни одной трубы!" << endl;
+        cout << "РќРµ РІС‹Р±СЂР°РЅРѕ РЅРё РѕРґРЅРѕР№ С‚СЂСѓР±С‹!" << endl;
         return;
     }
 
-    cout << "\nВыбрано труб: " << selectedIds.size() << endl;
-    cout << "Выберите действие:" << endl;
-    cout << "1. Изменить статус ремонта" << endl;
-    cout << "2. Удалить выбранные трубы" << endl;
-    cout << "3. Отмена" << endl;
-    cout << "Введите выбор: ";
+    cout << "\nР’С‹Р±СЂР°РЅРѕ С‚СЂСѓР±: " << selectedIds.size() << endl;
+    cout << "Р’С‹Р±РµСЂРёС‚Рµ РґРµР№СЃС‚РІРёРµ:" << endl;
+    cout << "1. РР·РјРµРЅРёС‚СЊ СЃС‚Р°С‚СѓСЃ СЂРµРјРѕРЅС‚Р°" << endl;
+    cout << "2. РЈРґР°Р»РёС‚СЊ РІС‹Р±СЂР°РЅРЅС‹Рµ С‚СЂСѓР±С‹" << endl;
+    cout << "3. РћС‚РјРµРЅР°" << endl;
+    cout << "Р’РІРµРґРёС‚Рµ РІС‹Р±РѕСЂ: ";
 
     int action = GetNumber(1, 3);
 
@@ -631,7 +640,7 @@ void tools::ProcessPipeActionWithConnections(unordered_map<int, Pipe>& pipes,
         DeletePipesWithConnections(pipes, selectedIds, connections, css);
         break;
     case 3:
-        cout << "Отмена действия..." << endl;
+        cout << "РћС‚РјРµРЅР° РґРµР№СЃС‚РІРёСЏ..." << endl;
         break;
     }
 }
@@ -642,12 +651,12 @@ void tools::ProcessPipeSelectionWithConnections(unordered_map<int, Pipe>& pipes,
 
     if (foundIds.empty()) return;
 
-    cout << "\nНайдено труб: " << foundIds.size() << endl;
-    cout << "Выберите способ редактирования:" << endl;
-    cout << "1. Редактировать все найденные трубы" << endl;
-    cout << "2. Выбрать конкретные трубы" << endl;
-    cout << "3. Вернуться в меню поиска" << endl;
-    cout << "Введите выбор: ";
+    cout << "\nРќР°Р№РґРµРЅРѕ С‚СЂСѓР±: " << foundIds.size() << endl;
+    cout << "Р’С‹Р±РµСЂРёС‚Рµ СЃРїРѕСЃРѕР± СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ:" << endl;
+    cout << "1. Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ РІСЃРµ РЅР°Р№РґРµРЅРЅС‹Рµ С‚СЂСѓР±С‹" << endl;
+    cout << "2. Р’С‹Р±СЂР°С‚СЊ РєРѕРЅРєСЂРµС‚РЅС‹Рµ С‚СЂСѓР±С‹" << endl;
+    cout << "3. Р’РµСЂРЅСѓС‚СЊСЃСЏ РІ РјРµРЅСЋ РїРѕРёСЃРєР°" << endl;
+    cout << "Р’РІРµРґРёС‚Рµ РІС‹Р±РѕСЂ: ";
 
     int choice = GetNumber(1, 3);
 
@@ -661,7 +670,7 @@ void tools::ProcessPipeSelectionWithConnections(unordered_map<int, Pipe>& pipes,
         selectedIds = SelectPipeIds(foundIds);
         break;
     case 3:
-        cout << "Возврат в меню поиска..." << endl;
+        cout << "Р’РѕР·РІСЂР°С‚ РІ РјРµРЅСЋ РїРѕРёСЃРєР°..." << endl;
         return;
     }
 
@@ -676,11 +685,11 @@ void tools::EditFoundPipes(unordered_map<int, Pipe>& pipes,
     unordered_map<int, CS>& css) {
 
     if (foundIds.empty()) {
-        cout << "Нет труб для редактирования!" << endl;
+        cout << "РќРµС‚ С‚СЂСѓР± РґР»СЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ!" << endl;
         return;
     }
 
-    cout << "\n=== НАЙДЕННЫЕ ТРУБЫ ===" << endl;
+    cout << "\n=== РќРђР™Р”Р•РќРќР«Р• РўР РЈР‘Р« ===" << endl;
     for (int id : foundIds) {
         auto it = pipes.find(id);
         if (it != pipes.end()) {
@@ -696,38 +705,38 @@ void tools::SaveAllObjects(const unordered_map<int, Pipe>& pipes,
     const unordered_map<int, Connection>& connections) {
     string filename;
 
-    cout << "Введите имя файла для сохранения (без расширения): ";
+    cout << "Р’РІРµРґРёС‚Рµ РёРјСЏ С„Р°Р№Р»Р° РґР»СЏ СЃРѕС…СЂР°РЅРµРЅРёСЏ (Р±РµР· СЂР°СЃС€РёСЂРµРЅРёСЏ): ";
     filename = GetName();
 
     ofstream file(filename + ".txt");
     if (!file.is_open()) {
-        cout << "Ошибка открытия файла для записи!" << endl;
+        cout << "РћС€РёР±РєР° РѕС‚РєСЂС‹С‚РёСЏ С„Р°Р№Р»Р° РґР»СЏ Р·Р°РїРёСЃРё!" << endl;
         return;
     }
 
-    // Сначала записываем количество труб
+    // РЎРЅР°С‡Р°Р»Р° Р·Р°РїРёСЃС‹РІР°РµРј РєРѕР»РёС‡РµСЃС‚РІРѕ С‚СЂСѓР±
     file << pipes.size() << endl;
-    // Затем все трубы
+    // Р—Р°С‚РµРј РІСЃРµ С‚СЂСѓР±С‹
     for (const auto& pair : pipes) {
         file << pair.second;
     }
 
-    // Затем количество КС
+    // Р—Р°С‚РµРј РєРѕР»РёС‡РµСЃС‚РІРѕ РљРЎ
     file << css.size() << endl;
-    // Затем все КС
+    // Р—Р°С‚РµРј РІСЃРµ РљРЎ
     for (const auto& pair : css) {
         file << pair.second;
     }
 
-    // Затем количество соединений
+    // Р—Р°С‚РµРј РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРѕРµРґРёРЅРµРЅРёР№
     file << connections.size() << endl;
-    // Затем все соединения
+    // Р—Р°С‚РµРј РІСЃРµ СЃРѕРµРґРёРЅРµРЅРёСЏ
     for (const auto& pair : connections) {
         file << pair.second;
     }
 
     file.close();
-    cout << "Все объекты успешно сохранены в файл: " << filename + ".txt" << endl;
+    cout << "Р’СЃРµ РѕР±СЉРµРєС‚С‹ СѓСЃРїРµС€РЅРѕ СЃРѕС…СЂР°РЅРµРЅС‹ РІ С„Р°Р№Р»: " << filename + ".txt" << endl;
 }
 
 void tools::LoadAllObjects(unordered_map<int, Pipe>& pipes,
@@ -735,19 +744,19 @@ void tools::LoadAllObjects(unordered_map<int, Pipe>& pipes,
     unordered_map<int, Connection>& connections) {
     string filename;
 
-    cout << "Введите имя файла для загрузки (без расширения): ";
+    cout << "Р’РІРµРґРёС‚Рµ РёРјСЏ С„Р°Р№Р»Р° РґР»СЏ Р·Р°РіСЂСѓР·РєРё (Р±РµР· СЂР°СЃС€РёСЂРµРЅРёСЏ): ";
     filename = GetName();
 
     ifstream file(filename + ".txt");
     if (!file.is_open()) {
-        cout << "Ошибка открытия файла для чтения!" << endl;
+        cout << "РћС€РёР±РєР° РѕС‚РєСЂС‹С‚РёСЏ С„Р°Р№Р»Р° РґР»СЏ С‡С‚РµРЅРёСЏ!" << endl;
         return;
     }
 
-    // Читаем количество труб
+    // Р§РёС‚Р°РµРј РєРѕР»РёС‡РµСЃС‚РІРѕ С‚СЂСѓР±
     int pipeCount;
     if (!(file >> pipeCount) || pipeCount < 0) {
-        cout << "Файл поврежден! Ошибка чтения количества труб." << endl;
+        cout << "Р¤Р°Р№Р» РїРѕРІСЂРµР¶РґРµРЅ! РћС€РёР±РєР° С‡С‚РµРЅРёСЏ РєРѕР»РёС‡РµСЃС‚РІР° С‚СЂСѓР±." << endl;
         return;
     }
 
@@ -755,17 +764,17 @@ void tools::LoadAllObjects(unordered_map<int, Pipe>& pipes,
     for (int i = 0; i < pipeCount; i++) {
         Pipe pipe;
         if (!(file >> pipe)) {
-            cout << "Ошибка чтения данных трубы!" << endl;
+            cout << "РћС€РёР±РєР° С‡С‚РµРЅРёСЏ РґР°РЅРЅС‹С… С‚СЂСѓР±С‹!" << endl;
             return;
         }
         Pipe::updateNextId(pipe.getId() + 1);
         tempPipes.insert({ pipe.getId(), pipe });
     }
 
-    // Читаем количество КС
+    // Р§РёС‚Р°РµРј РєРѕР»РёС‡РµСЃС‚РІРѕ РљРЎ
     int csCount;
     if (!(file >> csCount) || csCount < 0) {
-        cout << "Файл поврежден! Ошибка чтения количества КС." << endl;
+        cout << "Р¤Р°Р№Р» РїРѕРІСЂРµР¶РґРµРЅ! РћС€РёР±РєР° С‡С‚РµРЅРёСЏ РєРѕР»РёС‡РµСЃС‚РІР° РљРЎ." << endl;
         return;
     }
 
@@ -773,17 +782,17 @@ void tools::LoadAllObjects(unordered_map<int, Pipe>& pipes,
     for (int i = 0; i < csCount; i++) {
         CS cs;
         if (!(file >> cs)) {
-            cout << "Ошибка чтения данных КС!" << endl;
+            cout << "РћС€РёР±РєР° С‡С‚РµРЅРёСЏ РґР°РЅРЅС‹С… РљРЎ!" << endl;
             return;
         }
         CS::updateNextId(cs.getId() + 1);
         tempCSS.insert({ cs.getId(), cs });
     }
 
-    // Читаем количество соединений
+    // Р§РёС‚Р°РµРј РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРѕРµРґРёРЅРµРЅРёР№
     int connCount;
     if (!(file >> connCount) || connCount < 0) {
-        cout << "Файл поврежден! Ошибка чтения количества соединений." << endl;
+        cout << "Р¤Р°Р№Р» РїРѕРІСЂРµР¶РґРµРЅ! РћС€РёР±РєР° С‡С‚РµРЅРёСЏ РєРѕР»РёС‡РµСЃС‚РІР° СЃРѕРµРґРёРЅРµРЅРёР№." << endl;
         return;
     }
 
@@ -791,7 +800,7 @@ void tools::LoadAllObjects(unordered_map<int, Pipe>& pipes,
     for (int i = 0; i < connCount; i++) {
         Connection conn;
         if (!(file >> conn)) {
-            cout << "Ошибка чтения данных соединения!" << endl;
+            cout << "РћС€РёР±РєР° С‡С‚РµРЅРёСЏ РґР°РЅРЅС‹С… СЃРѕРµРґРёРЅРµРЅРёСЏ!" << endl;
             return;
         }
         Connection::updateNextId(conn.getId() + 1);
@@ -802,10 +811,10 @@ void tools::LoadAllObjects(unordered_map<int, Pipe>& pipes,
     css = tempCSS;
     connections = tempConnections;
     file.close();
-    cout << "Все объекты успешно загружены из файла: " << filename + ".txt" << endl;
+    cout << "Р’СЃРµ РѕР±СЉРµРєС‚С‹ СѓСЃРїРµС€РЅРѕ Р·Р°РіСЂСѓР¶РµРЅС‹ РёР· С„Р°Р№Р»Р°: " << filename + ".txt" << endl;
 }
 
-// Функция для построения матрицы смежности и вычисления полустепеней захода
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РїРѕСЃС‚СЂРѕРµРЅРёСЏ РјР°С‚СЂРёС†С‹ СЃРјРµР¶РЅРѕСЃС‚Рё Рё РІС‹С‡РёСЃР»РµРЅРёСЏ РїРѕР»СѓСЃС‚РµРїРµРЅРµР№ Р·Р°С…РѕРґР°
 void tools::BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
     const unordered_map<int, Connection>& connections,
     vector<vector<int>>& graph,
@@ -813,7 +822,7 @@ void tools::BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
     unordered_map<int, int>& csIdToIndex,
     unordered_map<int, int>& indexToCsId) {
 
-    // Шаг 1: Создаем mapping между ID КС и индексами от 0 до n-1
+    // РЁР°Рі 1: РЎРѕР·РґР°РµРј mapping РјРµР¶РґСѓ ID РљРЎ Рё РёРЅРґРµРєСЃР°РјРё РѕС‚ 0 РґРѕ n-1
     int index = 0;
     for (const auto& pair : css) {
         int csId = pair.first;
@@ -824,25 +833,25 @@ void tools::BuildAdjacencyMatrix(const unordered_map<int, CS>& css,
 
     int n =(int) css.size();
 
-    // Инициализируем матрицу смежности и вектор полустепеней захода
+    // РРЅРёС†РёР°Р»РёР·РёСЂСѓРµРј РјР°С‚СЂРёС†Сѓ СЃРјРµР¶РЅРѕСЃС‚Рё Рё РІРµРєС‚РѕСЂ РїРѕР»СѓСЃС‚РµРїРµРЅРµР№ Р·Р°С…РѕРґР°
     graph.assign(n, vector<int>());
     inDegree.assign(n, 0);
 
-    // Шаг 2: Заполняем матрицу смежности на основе соединений
+    // РЁР°Рі 2: Р—Р°РїРѕР»РЅСЏРµРј РјР°С‚СЂРёС†Сѓ СЃРјРµР¶РЅРѕСЃС‚Рё РЅР° РѕСЃРЅРѕРІРµ СЃРѕРµРґРёРЅРµРЅРёР№
     for (const auto& pair : connections) {
         const Connection& conn = pair.second;
         int fromIndex = csIdToIndex[conn.getCsInId()];
         int toIndex = csIdToIndex[conn.getCsOutId()];
 
-        // Добавляем ребро в граф
+        // Р”РѕР±Р°РІР»СЏРµРј СЂРµР±СЂРѕ РІ РіСЂР°С„
         graph[fromIndex].push_back(toIndex);
 
-        // Увеличиваем полустепень захода для конечной вершины
+        // РЈРІРµР»РёС‡РёРІР°РµРј РїРѕР»СѓСЃС‚РµРїРµРЅСЊ Р·Р°С…РѕРґР° РґР»СЏ РєРѕРЅРµС‡РЅРѕР№ РІРµСЂС€РёРЅС‹
         inDegree[toIndex]++;
     }
 }
 
-// Алгоритм Кана для топологической сортировки
+// РђР»РіРѕСЂРёС‚Рј РљР°РЅР° РґР»СЏ С‚РѕРїРѕР»РѕРіРёС‡РµСЃРєРѕР№ СЃРѕСЂС‚РёСЂРѕРІРєРё
 vector<int> tools::KahnTopologicalSort(const vector<vector<int>>& graph,
     const vector<int>& inDegree,
     const unordered_map<int, int>& csIdToIndex,
@@ -850,25 +859,25 @@ vector<int> tools::KahnTopologicalSort(const vector<vector<int>>& graph,
 
     int n = (int )graph.size();
     vector<int> result;
-    vector<int> tempInDegree = inDegree; // Рабочая копия
+    vector<int> tempInDegree = inDegree; // Р Р°Р±РѕС‡Р°СЏ РєРѕРїРёСЏ
 
-    // Очередь вершин с нулевой полустепенью захода
+    // РћС‡РµСЂРµРґСЊ РІРµСЂС€РёРЅ СЃ РЅСѓР»РµРІРѕР№ РїРѕР»СѓСЃС‚РµРїРµРЅСЊСЋ Р·Р°С…РѕРґР°
     queue<int> zeroInDegree;
 
-    // Находим все вершины с нулевой полустепенью захода
+    // РќР°С…РѕРґРёРј РІСЃРµ РІРµСЂС€РёРЅС‹ СЃ РЅСѓР»РµРІРѕР№ РїРѕР»СѓСЃС‚РµРїРµРЅСЊСЋ Р·Р°С…РѕРґР°
     for (int i = 0; i < n; i++) {
         if (tempInDegree[i] == 0) {
             zeroInDegree.push(i);
         }
     }
 
-    // Основной цикл алгоритма
+    // РћСЃРЅРѕРІРЅРѕР№ С†РёРєР» Р°Р»РіРѕСЂРёС‚РјР°
     while (!zeroInDegree.empty()) {
         int current = zeroInDegree.front();
         zeroInDegree.pop();
         result.push_back(current);
 
-        // Уменьшаем полустепени захода для всех соседей
+        // РЈРјРµРЅСЊС€Р°РµРј РїРѕР»СѓСЃС‚РµРїРµРЅРё Р·Р°С…РѕРґР° РґР»СЏ РІСЃРµС… СЃРѕСЃРµРґРµР№
         for (int neighbor : graph[current]) {
             tempInDegree[neighbor]--;
             if (tempInDegree[neighbor] == 0) {
@@ -877,74 +886,361 @@ vector<int> tools::KahnTopologicalSort(const vector<vector<int>>& graph,
         }
     }
 
-    // Проверяем, есть ли циклы в графе
+    // РџСЂРѕРІРµСЂСЏРµРј, РµСЃС‚СЊ Р»Рё С†РёРєР»С‹ РІ РіСЂР°С„Рµ
     if (result.size() != n) {
-        // Если не все вершины попали в результат, значит есть цикл
-        cout << "Обнаружен цикл в графе! Топологическая сортировка невозможна." << endl;
+        // Р•СЃР»Рё РЅРµ РІСЃРµ РІРµСЂС€РёРЅС‹ РїРѕРїР°Р»Рё РІ СЂРµР·СѓР»СЊС‚Р°С‚, Р·РЅР°С‡РёС‚ РµСЃС‚СЊ С†РёРєР»
+        cout << "РћР±РЅР°СЂСѓР¶РµРЅ С†РёРєР» РІ РіСЂР°С„Рµ! РўРѕРїРѕР»РѕРіРёС‡РµСЃРєР°СЏ СЃРѕСЂС‚РёСЂРѕРІРєР° РЅРµРІРѕР·РјРѕР¶РЅР°." << endl;
         return {};
     }
 
     return result;
 }
 
-// Основная функция топологической сортировки
+// РћСЃРЅРѕРІРЅР°СЏ С„СѓРЅРєС†РёСЏ С‚РѕРїРѕР»РѕРіРёС‡РµСЃРєРѕР№ СЃРѕСЂС‚РёСЂРѕРІРєРё
 void tools::TopologicalSort(const unordered_map<int, CS>& css,
     const unordered_map<int, Connection>& connections) {
 
-    cout << "\n=== ТОПОЛОГИЧЕСКАЯ СОРТИРОВКА ===" << endl;
+    cout << "\n=== РўРћРџРћР›РћР“РР§Р•РЎРљРђРЇ РЎРћР РўРР РћР’РљРђ ===" << endl;
 
-    // Проверяем, есть ли КС и соединения
+    // РџСЂРѕРІРµСЂСЏРµРј, РµСЃС‚СЊ Р»Рё РљРЎ Рё СЃРѕРµРґРёРЅРµРЅРёСЏ
     if (css.empty()) {
-        cout << "Нет компрессорных станций для сортировки!" << endl;
+        cout << "РќРµС‚ РєРѕРјРїСЂРµСЃСЃРѕСЂРЅС‹С… СЃС‚Р°РЅС†РёР№ РґР»СЏ СЃРѕСЂС‚РёСЂРѕРІРєРё!" << endl;
         return;
     }
 
     if (connections.empty()) {
-        cout << "Нет соединений! Граф пустой." << endl;
+        cout << "РќРµС‚ СЃРѕРµРґРёРЅРµРЅРёР№! Р“СЂР°С„ РїСѓСЃС‚РѕР№." << endl;
         return;
     }
 
-    // Структуры для построения графа
+    // РЎС‚СЂСѓРєС‚СѓСЂС‹ РґР»СЏ РїРѕСЃС‚СЂРѕРµРЅРёСЏ РіСЂР°С„Р°
     vector<vector<int>> graph;
     vector<int> inDegree;
-    unordered_map<int, int> csIdToIndex;  // ID КС -> индекс (0..n-1)
-    unordered_map<int, int> indexToCsId;  // индекс -> ID КС
+    unordered_map<int, int> csIdToIndex;  // ID РљРЎ -> РёРЅРґРµРєСЃ (0..n-1)
+    unordered_map<int, int> indexToCsId;  // РёРЅРґРµРєСЃ -> ID РљРЎ
 
-    // Строим матрицу смежности
+    // РЎС‚СЂРѕРёРј РјР°С‚СЂРёС†Сѓ СЃРјРµР¶РЅРѕСЃС‚Рё
     BuildAdjacencyMatrix(css, connections, graph, inDegree, csIdToIndex, indexToCsId);
 
-    // Выполняем топологическую сортировку
+    // Р’С‹РїРѕР»РЅСЏРµРј С‚РѕРїРѕР»РѕРіРёС‡РµСЃРєСѓСЋ СЃРѕСЂС‚РёСЂРѕРІРєСѓ
     vector<int> sortedIndices = KahnTopologicalSort(graph, inDegree, csIdToIndex, indexToCsId);
 
     if (sortedIndices.empty()) {
-        cout << "Топологическая сортировка не выполнена из-за наличия циклов." << endl;
+        cout << "РўРѕРїРѕР»РѕРіРёС‡РµСЃРєР°СЏ СЃРѕСЂС‚РёСЂРѕРІРєР° РЅРµ РІС‹РїРѕР»РЅРµРЅР° РёР·-Р·Р° РЅР°Р»РёС‡РёСЏ С†РёРєР»РѕРІ." << endl;
         return;
     }
 
-    // Выводим результат
-    cout << "\nРезультат топологической сортировки:" << endl;
+    // Р’С‹РІРѕРґРёРј СЂРµР·СѓР»СЊС‚Р°С‚
+    cout << "\nР РµР·СѓР»СЊС‚Р°С‚ С‚РѕРїРѕР»РѕРіРёС‡РµСЃРєРѕР№ СЃРѕСЂС‚РёСЂРѕРІРєРё:" << endl;
     cout << "=====================================" << endl;
 
     for (size_t i = 0; i < sortedIndices.size(); i++) {
         int csId = indexToCsId[sortedIndices[i]];
         auto it = css.find(csId);
         if (it != css.end()) {
-            cout << (i + 1) << ". КС ID " << csId << " - " << it->second.getName() << endl;
+            cout << (i + 1) << ". РљРЎ ID " << csId << " - " << it->second.getName() << endl;
         }
     }
 
-    // Дополнительная информация о графе
-    cout << "\nИнформация о графе:" << endl;
-    cout << "Количество вершин (КС): " << css.size() << endl;
-    cout << "Количество рёбер (соединений): " << connections.size() << endl;
+    // Р”РѕРїРѕР»РЅРёС‚РµР»СЊРЅР°СЏ РёРЅС„РѕСЂРјР°С†РёСЏ Рѕ РіСЂР°С„Рµ
+    cout << "\nРРЅС„РѕСЂРјР°С†РёСЏ Рѕ РіСЂР°С„Рµ:" << endl;
+    cout << "РљРѕР»РёС‡РµСЃС‚РІРѕ РІРµСЂС€РёРЅ (РљРЎ): " << css.size() << endl;
+    cout << "РљРѕР»РёС‡РµСЃС‚РІРѕ СЂС‘Р±РµСЂ (СЃРѕРµРґРёРЅРµРЅРёР№): " << connections.size() << endl;
 
-    // Подсчитываем источники и стоки
+    // РџРѕРґСЃС‡РёС‚С‹РІР°РµРј РёСЃС‚РѕС‡РЅРёРєРё Рё СЃС‚РѕРєРё
     int sources = 0, sinks = 0;
     for (int i = 0; i < inDegree.size(); i++) {
         if (inDegree[i] == 0) sources++;
         if (graph[i].empty()) sinks++;
     }
 
-    cout << "Источники (вершины без входящих рёбер): " << sources << endl;
-    cout << "Стоки (вершины без исходящих рёбер): " << sinks << endl;
+    cout << "РСЃС‚РѕС‡РЅРёРєРё (РІРµСЂС€РёРЅС‹ Р±РµР· РІС…РѕРґСЏС‰РёС… СЂС‘Р±РµСЂ): " << sources << endl;
+    cout << "РЎС‚РѕРєРё (РІРµСЂС€РёРЅС‹ Р±РµР· РёСЃС…РѕРґСЏС‰РёС… СЂС‘Р±РµСЂ): " << sinks << endl;
+}
+
+double tools::GetPipeCapacity(const Pipe& pipe) {
+    if (pipe.isInRepair()) {
+        return 0.0; // Р•СЃР»Рё С‚СЂСѓР±Р° РІ СЂРµРјРѕРЅС‚Рµ, РїСЂРѕРёР·РІРѕРґРёС‚РµР»СЊРЅРѕСЃС‚СЊ = 0
+    }
+
+    auto it = PIPE_AVERAGE_CAPACITIES.find(pipe.getDiameter());
+    if (it != PIPE_AVERAGE_CAPACITIES.end()) {
+        return it->second;
+    }
+    return 0.0; // Р”Р»СЏ РЅРµРёР·РІРµСЃС‚РЅС‹С… РґРёР°РјРµС‚СЂРѕРІ
+}
+
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РїРѕР»СѓС‡РµРЅРёСЏ РІРµСЃР° С‚СЂСѓР±С‹ (РґР»СЏ РєСЂР°С‚С‡Р°Р№С€РµРіРѕ РїСѓС‚Рё)
+double tools::GetPipeWeight(const Pipe& pipe) {
+    if (pipe.isInRepair()) {
+        return numeric_limits<double>::infinity(); // РўСЂСѓР±Р° РІ СЂРµРјРѕРЅС‚Рµ - Р±РµСЃРєРѕРЅРµС‡РЅС‹Р№ РІРµСЃ
+    }
+    return pipe.getLength(); // Р’РµСЃ = РґР»РёРЅР° С‚СЂСѓР±С‹
+}
+
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РїРѕР»СѓС‡РµРЅРёСЏ РґРѕРїСѓСЃС‚РёРјС‹С… РґРёР°РјРµС‚СЂРѕРІ
+void ShowAvailableDiameters() {
+    cout << "Р”РѕСЃС‚СѓРїРЅС‹Рµ РґРёР°РјРµС‚СЂС‹ С‚СЂСѓР± Рё РёС… РїСЂРѕРёР·РІРѕРґРёС‚РµР»СЊРЅРѕСЃС‚СЊ:" << endl;
+    cout << "================================================" << endl;
+    for (const auto& diameter : PIPE_AVERAGE_CAPACITIES) {
+        cout << "- " << diameter.first << " РјРј: "
+            << diameter.second << " РјР»РЅ Рј^3/СЃСѓС‚" << endl;
+    }
+    cout << endl;
+}
+
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ СЂР°СЃС‡РµС‚Р° РјР°РєСЃРёРјР°Р»СЊРЅРѕРіРѕ РїРѕС‚РѕРєР° (Р°Р»РіРѕСЂРёС‚Рј Р­РґРјРѕРЅРґСЃР°-РљР°СЂРїР°)
+void tools::CalculateMaxFlow(const unordered_map<int, CS>& css,
+    const unordered_map<int, Connection>& connections,
+    const unordered_map<int, Pipe>& pipes) {
+
+    cout << "\n=== Р РђРЎР§Р•Рў РњРђРљРЎРРњРђР›Р¬РќРћР“Рћ РџРћРўРћРљРђ ===" << endl;
+
+    // РџСЂРѕРІРµСЂРєР° РЅР°Р»РёС‡РёСЏ РљРЎ Рё СЃРѕРµРґРёРЅРµРЅРёР№
+    if (css.size() < 2) {
+        cout << "Р”Р»СЏ СЂР°СЃС‡РµС‚Р° РїРѕС‚РѕРєР° РЅСѓР¶РЅРѕ РјРёРЅРёРјСѓРј 2 РљРЎ!" << endl;
+        return;
+    }
+
+    if (connections.empty()) {
+        cout << "РќРµС‚ СЃРѕРµРґРёРЅРµРЅРёР№ РґР»СЏ СЂР°СЃС‡РµС‚Р° РїРѕС‚РѕРєР°!" << endl;
+        return;
+    }
+
+    // РџРѕРєР°Р·С‹РІР°РµРј РІСЃРµ РґРѕСЃС‚СѓРїРЅС‹Рµ РљРЎ
+    cout << "Р”РѕСЃС‚СѓРїРЅС‹Рµ РљРЎ:" << endl;
+    for (const auto& pair : css) {
+        cout << "ID: " << pair.first << " - " << pair.second.getName() << endl;
+    }
+
+    // Р’С‹Р±РѕСЂ РёСЃС‚РѕС‡РЅРёРєР° (РЅР°С‡Р°Р»СЊРЅРѕР№ РљРЎ)
+    cout << "\nР’РІРµРґРёС‚Рµ ID РљРЎ-РёСЃС‚РѕС‡РЅРёРєР°: ";
+    int sourceId = GetNumber(1);
+    if (css.find(sourceId) == css.end()) {
+        cout << "РљРЎ СЃ ID " << sourceId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
+        return;
+    }
+
+    // Р’С‹Р±РѕСЂ СЃС‚РѕРєР° (РєРѕРЅРµС‡РЅРѕР№ РљРЎ)
+    cout << "Р’РІРµРґРёС‚Рµ ID РљРЎ-СЃС‚РѕРєР°: ";
+    int sinkId = GetNumber(1);
+    if (css.find(sinkId) == css.end()) {
+        cout << "РљРЎ СЃ ID " << sinkId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
+        return;
+    }
+
+    if (sourceId == sinkId) {
+        cout << "РСЃС‚РѕС‡РЅРёРє Рё СЃС‚РѕРє РЅРµ РјРѕРіСѓС‚ Р±С‹С‚СЊ РѕРґРёРЅР°РєРѕРІС‹РјРё!" << endl;
+        return;
+    }
+
+    // РџРѕСЃС‚СЂРѕРµРЅРёРµ РіСЂР°С„Р°
+    unordered_map<int, int> csIdToIndex;
+    unordered_map<int, int> indexToCsId;
+    vector<vector<double>> capacity;
+    vector<vector<double>> flow;
+
+    // РЎРѕРїРѕСЃС‚Р°РІР»СЏРµРј ID РљРЎ РёРЅРґРµРєСЃР°Рј
+    int index = 0;
+    for (const auto& pair : css) {
+        csIdToIndex[pair.first] = index;
+        indexToCsId[index] = pair.first;
+        index++;
+    }
+
+    int n = (int)css.size();
+    capacity.assign(n, vector<double>(n, 0.0));
+    flow.assign(n, vector<double>(n, 0.0));
+
+    // Р—Р°РїРѕР»РЅСЏРµРј РјР°С‚СЂРёС†Сѓ РїСЂРѕРїСѓСЃРєРЅС‹С… СЃРїРѕСЃРѕР±РЅРѕСЃС‚РµР№
+    for (const auto& pair : connections) {
+        const Connection& conn = pair.second;
+        int fromIndex = csIdToIndex[conn.getCsInId()];
+        int toIndex = csIdToIndex[conn.getCsOutId()];
+
+        // РќР°С…РѕРґРёРј С‚СЂСѓР±Сѓ РґР»СЏ СЌС‚РѕРіРѕ СЃРѕРµРґРёРЅРµРЅРёСЏ
+        auto pipeIt = pipes.find(conn.getPipeId());
+        if (pipeIt != pipes.end()) {
+            double pipeCapacity = GetPipeCapacity(pipeIt->second);
+            capacity[fromIndex][toIndex] = pipeCapacity;
+        }
+    }
+
+    // РђР»РіРѕСЂРёС‚Рј Р­РґРјРѕРЅРґСЃР°-РљР°СЂРїР° РґР»СЏ РїРѕРёСЃРєР° РјР°РєСЃРёРјР°Р»СЊРЅРѕРіРѕ РїРѕС‚РѕРєР°
+    double maxFlow = 0.0;
+    int sourceIndex = csIdToIndex[sourceId];
+    int sinkIndex = csIdToIndex[sinkId];
+
+    while (true) {
+        // РџРѕРёСЃРє СѓРІРµР»РёС‡РёРІР°СЋС‰РµРіРѕ РїСѓС‚Рё С‡РµСЂРµР· BFS
+        vector<int> parent(n, -1);
+        queue<int> q;
+        q.push(sourceIndex);
+        parent[sourceIndex] = sourceIndex;
+
+        while (!q.empty() && parent[sinkIndex] == -1) {
+            int u = q.front();
+            q.pop();
+
+            for (int v = 0; v < n; v++) {
+                if (parent[v] == -1 && capacity[u][v] - flow[u][v] > 0.001) {
+                    parent[v] = u;
+                    q.push(v);
+                }
+            }
+        }
+
+        // Р•СЃР»Рё РїСѓС‚СЊ РЅРµ РЅР°Р№РґРµРЅ, РІС‹С…РѕРґРёРј
+        if (parent[sinkIndex] == -1) break;
+
+        // РќР°С…РѕРґРёРј РјРёРЅРёРјР°Р»СЊРЅСѓСЋ РѕСЃС‚Р°С‚РѕС‡РЅСѓСЋ РїСЂРѕРїСѓСЃРєРЅСѓСЋ СЃРїРѕСЃРѕР±РЅРѕСЃС‚СЊ
+        double pathFlow = numeric_limits<double>::infinity();
+        for (int v = sinkIndex; v != sourceIndex; v = parent[v]) {
+            int u = parent[v];
+            pathFlow = min(pathFlow, capacity[u][v] - flow[u][v]);
+        }
+
+        // РћР±РЅРѕРІР»СЏРµРј РїРѕС‚РѕРє РІРґРѕР»СЊ РїСѓС‚Рё
+        for (int v = sinkIndex; v != sourceIndex; v = parent[v]) {
+            int u = parent[v];
+            flow[u][v] += pathFlow;
+            flow[v][u] -= pathFlow; // Р”Р»СЏ РѕР±СЂР°С‚РЅС‹С… СЂРµР±РµСЂ
+        }
+
+        maxFlow += pathFlow;
+    }
+
+    // Р’С‹РІРѕРґ СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ
+    cout << "\n=== Р Р•Р—РЈР›Р¬РўРђРўР« Р РђРЎР§Р•РўРђ ===" << endl;
+    cout << "РСЃС‚РѕС‡РЅРёРє: РљРЎ ID " << sourceId << " (" << css.find(sourceId)->second.getName() << ")" << endl;
+    cout << "РЎС‚РѕРє: РљРЎ ID " << sinkId << " (" << css.find(sinkId)->second.getName() << ")" << endl;
+    cout << "РњР°РєСЃРёРјР°Р»СЊРЅС‹Р№ РїРѕС‚РѕРє: " << maxFlow << " РјР»РЅ Рј^3/СЃСѓС‚" << endl;
+}
+
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РЅР°С…РѕР¶РґРµРЅРёСЏ РєСЂР°С‚С‡Р°Р№С€РµРіРѕ РїСѓС‚Рё (Р°Р»РіРѕСЂРёС‚Рј Р”РµР№РєСЃС‚СЂС‹)
+void tools::FindShortestPath(const unordered_map<int, CS>& css,
+    const unordered_map<int, Connection>& connections,
+    const unordered_map<int, Pipe>& pipes) {
+
+    cout << "\n=== РџРћРРЎРљ РљР РђРўР§РђР™РЁР•Р“Рћ РџРЈРўР ===" << endl;
+
+    // РџСЂРѕРІРµСЂРєР° РЅР°Р»РёС‡РёСЏ РљРЎ Рё СЃРѕРµРґРёРЅРµРЅРёР№
+    if (css.size() < 2) {
+        cout << "Р”Р»СЏ РїРѕРёСЃРєР° РїСѓС‚Рё РЅСѓР¶РЅРѕ РјРёРЅРёРјСѓРј 2 РљРЎ!" << endl;
+        return;
+    }
+
+    if (connections.empty()) {
+        cout << "РќРµС‚ СЃРѕРµРґРёРЅРµРЅРёР№ РґР»СЏ РїРѕРёСЃРєР° РїСѓС‚Рё!" << endl;
+        return;
+    }
+
+    // РџРѕРєР°Р·С‹РІР°РµРј РІСЃРµ РґРѕСЃС‚СѓРїРЅС‹Рµ РљРЎ
+    cout << "Р”РѕСЃС‚СѓРїРЅС‹Рµ РљРЎ:" << endl;
+    for (const auto& pair : css) {
+        cout << "ID: " << pair.first << " - " << pair.second.getName() << endl;
+    }
+
+    // Р’С‹Р±РѕСЂ РЅР°С‡Р°Р»СЊРЅРѕР№ РљРЎ
+    cout << "\nР’РІРµРґРёС‚Рµ ID РЅР°С‡Р°Р»СЊРЅРѕР№ РљРЎ: ";
+    int startId = GetNumber(1);
+    if (css.find(startId) == css.end()) {
+        cout << "РљРЎ СЃ ID " << startId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
+        return;
+    }
+
+    // Р’С‹Р±РѕСЂ РєРѕРЅРµС‡РЅРѕР№ РљРЎ
+    cout << "Р’РІРµРґРёС‚Рµ ID РєРѕРЅРµС‡РЅРѕР№ РљРЎ: ";
+    int endId = GetNumber(1);
+    if (css.find(endId) == css.end()) {
+        cout << "РљРЎ СЃ ID " << endId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
+        return;
+    }
+
+    if (startId == endId) {
+        cout << "РќР°С‡Р°Р»СЊРЅР°СЏ Рё РєРѕРЅРµС‡РЅР°СЏ РљРЎ РЅРµ РјРѕРіСѓС‚ Р±С‹С‚СЊ РѕРґРёРЅР°РєРѕРІС‹РјРё!" << endl;
+        return;
+    }
+
+    // РџРѕСЃС‚СЂРѕРµРЅРёРµ РіСЂР°С„Р°
+    unordered_map<int, int> csIdToIndex;
+    unordered_map<int, int> indexToCsId;
+    vector<vector<pair<int, double>>> graph; // СЃРїРёСЃРѕРє СЃРјРµР¶РЅРѕСЃС‚Рё: [СЃРѕСЃРµРґ, РІРµСЃ]
+
+    // РЎРѕРїРѕСЃС‚Р°РІР»СЏРµРј ID РљРЎ РёРЅРґРµРєСЃР°Рј
+    int index = 0;
+    for (const auto& pair : css) {
+        csIdToIndex[pair.first] = index;
+        indexToCsId[index] = pair.first;
+        index++;
+    }
+
+    int n = (int)css.size();
+    graph.resize(n);
+
+    // Р—Р°РїРѕР»РЅСЏРµРј РіСЂР°С„
+    for (const auto& pair : connections) {
+        const Connection& conn = pair.second;
+        int fromIndex = csIdToIndex[conn.getCsInId()];
+        int toIndex = csIdToIndex[conn.getCsOutId()];
+
+        // РќР°С…РѕРґРёРј С‚СЂСѓР±Сѓ РґР»СЏ СЌС‚РѕРіРѕ СЃРѕРµРґРёРЅРµРЅРёСЏ
+        auto pipeIt = pipes.find(conn.getPipeId());
+        if (pipeIt != pipes.end()) {
+            double weight = GetPipeWeight(pipeIt->second);
+
+            // Р”РѕР±Р°РІР»СЏРµРј СЂРµР±СЂРѕ
+            graph[fromIndex].push_back({ toIndex, weight });
+        }
+    }
+
+    // РђР»РіРѕСЂРёС‚Рј Р”РµР№РєСЃС‚СЂС‹
+    int startIndex = csIdToIndex[startId];
+    int endIndex = csIdToIndex[endId];
+
+    vector<double> dist(n, numeric_limits<double>::infinity());
+    vector<int> parent(n, -1);
+    set<pair<double, int>> pq; // РїСЂРёРѕСЂРёС‚РµС‚РЅР°СЏ РѕС‡РµСЂРµРґСЊ
+
+    dist[startIndex] = 0.0;
+    pq.insert({ 0.0, startIndex });
+
+    while (!pq.empty()) {
+        int u = pq.begin()->second;
+        pq.erase(pq.begin());
+
+        if (u == endIndex) break;
+
+        for (const auto& neighbor : graph[u]) {
+            int v = neighbor.first;
+            double weight = neighbor.second;
+
+            if (dist[v] > dist[u] + weight) {
+                pq.erase({ dist[v], v });
+                dist[v] = dist[u] + weight;
+                parent[v] = u;
+                pq.insert({ dist[v], v });
+            }
+        }
+    }
+
+    // РџСЂРѕРІРµСЂРєР° РЅР°Р»РёС‡РёСЏ РїСѓС‚Рё
+    if (dist[endIndex] == numeric_limits<double>::infinity()) {
+        cout << "\nРџСѓС‚СЊ РјРµР¶РґСѓ РљРЎ " << startId << " Рё РљРЎ " << endId << " РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚!" << endl;
+        return;
+    }
+
+    // Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёРµ РїСѓС‚Рё
+    vector<int> path;
+    for (int v = endIndex; v != -1; v = parent[v]) {
+        path.push_back(v);
+    }
+    reverse(path.begin(), path.end());
+
+    // Р’С‹РІРѕРґ СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ
+    cout << "\n=== Р Р•Р—РЈР›Р¬РўРђРўР« РџРћРРЎРљРђ ===" << endl;
+    cout << "РќР°С‡Р°Р»СЊРЅР°СЏ РљРЎ: ID " << startId << " (" << css.find(startId)->second.getName() << ")" << endl;
+    cout << "РљРѕРЅРµС‡РЅР°СЏ РљРЎ: ID " << endId << " (" << css.find(endId)->second.getName() << ")" << endl;
+    cout << "Р”Р»РёРЅР° РєСЂР°С‚С‡Р°Р№С€РµРіРѕ РїСѓС‚Рё: " << dist[endIndex] << " РµРґРёРЅРёС†" << endl;
+    cout << "РљРѕР»РёС‡РµСЃС‚РІРѕ РљРЎ РЅР° РјР°СЂС€СЂСѓС‚Рµ: " << path.size() << endl;
 }
